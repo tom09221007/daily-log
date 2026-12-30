@@ -114,8 +114,9 @@ h3 {
 .arrow { flex: none; width: 48px; }
 .arrow svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* 「日」画面の欄の見出し。付せんの形にして、区切りを分かりやすくする */
-#day-view h3 {
+/* 「日」画面と設定の欄の見出し。付せんの形にして、区切りを分かりやすくする */
+#day-view h3,
+#settings-view h3 {
   width: fit-content;
   max-width: 100%;
   padding: 6px 14px;
@@ -133,6 +134,9 @@ h3 {
 #workout-card { --accent: var(--mark-workout); }
 #custom1-card, #custom2-card { --accent: var(--item); }
 .card.learning, .card.past { --accent: var(--mark-learning); }
+
+/* 設定の見出しは、項目の色と間違えないように、すべて同じ青にする */
+#settings-view .card { --accent: var(--sat); }
 
 /* 暗い画面では、濃い色が紺の紙に沈むので明るくする */
 :root[data-theme="dark"] .card.todo { --accent: var(--green); }
