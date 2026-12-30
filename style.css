@@ -118,6 +118,7 @@ h3 {
 
 /* 「日」画面と設定の欄の見出し。付せんの形にして、区切りを分かりやすくする */
 #day-view h3,
+#guide-view h3,
 #settings-view h3 {
   width: fit-content;
   max-width: 100%;
@@ -138,6 +139,7 @@ h3 {
 .card.learning, .card.past { --accent: var(--mark-learning); }
 
 /* 設定の見出しは、項目の色と間違えないように、すべて同じ青にする */
+#guide-view .card,
 #settings-view .card { --accent: var(--sat); }
 
 /* 暗い画面では、濃い色が紺の紙に沈むので明るくする */
@@ -368,7 +370,12 @@ input::placeholder { color: var(--sub); }
 #todo-form .button { border-color: transparent; }
 .learning .button { border-radius: 10px; } /* 四隅が同じ角丸 */
 
+#guide-view .button,
 #settings-view .button { border-radius: 10px; } /* 四隅が同じ角丸 */
+
+/* 最初の説明の一番上に置く、ひとこと */
+.pitch { margin: 8px 0; font-family: 'Yu Mincho', 'Noto Serif CJK JP', serif; font-size: 1.6rem; font-weight: bold; line-height: 1.5; }
+#guide-view ul { padding-left: 1.2em; }
 
 .past p { margin: 0; }
 
