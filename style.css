@@ -1,0 +1,277 @@
+/* 手書きノート風。色はここで決める。
+   明るい画面は「紙とインク」、暗い画面は「紺の紙と白いペン」 */
+:root {
+  color-scheme: light; /* 入力欄などブラウザ標準の部品の明るさ */
+  --bg: #fdfcf7;
+  --ink: #33405c;       /* 文字と、ボタンの線 */
+  --sub: #5f6880;
+  --line: #c3cade;      /* 区切りの点線 */
+  --field: #ffffff;
+  --field-line: #7b86a3;
+  --caret: #1668b0;     /* カーソルと、入力中の欄の枠 */
+  --marker: #f6d77a;    /* 日付の下の蛍光ペン */
+  --reading: #f9d8d2;
+  --on-record: #33405c;
+  --workout: #d3e9f1;
+  --warn: #b23a28;
+  --green: #2f6f45;
+  --yellow: #8a530b;
+  --red: #b23a28;
+}
+
+/* 暗い画面では、色の値だけを入れ替える */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1f2433;
+  --ink: #e9e7dc;
+  --sub: #a9aec0;
+  --line: #485170;
+  --field: #2a3044;
+  --field-line: #707a9b;
+  --caret: #6fc6ff;
+  --marker: #857031;
+  --reading: #f2b8ae;
+  --on-record: #1f2433; /* 明るいボタンの上の文字は濃くする */
+  --workout: #a8d5e8;
+  --warn: #f09a86;
+  --green: #9fd3a5;
+  --yellow: #eccb72;
+  --red: #f09a86;
+}
+
+* { box-sizing: border-box; }
+
+/* display を指定した要素でも、hidden なら必ず隠す */
+[hidden] { display: none !important; }
+
+body {
+  margin: 0 auto;
+  max-width: 520px;
+  padding: 16px 20px 64px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+h1 { margin: 0; font-size: 0.85rem; font-weight: normal; color: var(--sub); }
+h2 { margin: 0; font-size: 1.15rem; text-align: center; }
+
+/* 日付に蛍光ペンを引いたような線 */
+h2 span { background: linear-gradient(transparent 68%, var(--marker) 68%); }
+
+h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  font-size: 0.95rem;
+}
+
+/* 見出しの小さな絵。主張しすぎないように、文字と同じくらいの大きさ */
+.doodle {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.75;
+}
+
+.header,
+.date-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.date-nav { margin: 4px 0 8px; }
+
+/* ノートの区切りのような点線 */
+.card {
+  padding: 20px 0;
+  border-top: 2px dashed var(--line);
+}
+
+/* 片手で押せるように、48px以上にする。
+   角の丸みをわざと不ぞろいにして、手で描いた線に見せる */
+.button {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: 14px 6px 15px 7px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* 削除など、目立たせたくないボタン */
+.button.quiet,
+.header .button,
+.date-nav .button {
+  border-color: transparent;
+  color: var(--sub);
+  padding: 8px 6px;
+  font-size: 0.9rem;
+}
+
+/* 記録ボタンは色を塗る。白い箱だと入力欄と見間違えるため */
+.button.record {
+  width: 100%;
+  font-weight: bold;
+}
+
+#reading-toggle { background: var(--reading); color: var(--on-record); }
+#workout-toggle { background: var(--workout); color: var(--on-record); border-radius: 6px 15px 7px 14px; }
+
+/* 記録済みは、塗りをやめて点線にする（文字の ✓ でも分かる） */
+#reading-toggle.recorded,
+#workout-toggle.recorded {
+  background: transparent;
+  color: var(--ink);
+  border-style: dashed;
+  font-weight: normal;
+}
+
+.button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+input[type="text"],
+input[type="number"] {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1.5px solid var(--field-line);
+  border-radius: 8px;
+  background: var(--field);
+  font: inherit;
+  color: inherit;
+  caret-color: var(--caret);
+}
+
+/* 入力中の欄は、枠を太くしてどこに打っているか分かるようにする */
+input[type="text"]:focus,
+input[type="number"]:focus {
+  border-color: var(--caret);
+  outline: 2px solid var(--caret);
+  outline-offset: 0;
+}
+
+input::placeholder { color: var(--sub); }
+
+:focus-visible { outline: 2px solid var(--caret); outline-offset: 1px; }
+
+.choices { display: flex; gap: 8px; }
+.choices .button { flex: 1; }
+.choices .button[aria-pressed="true"] { border: 2px solid var(--caret); font-weight: bold; }
+.choices .button[aria-pressed="true"]::before { content: "✓ "; }
+
+.add-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+
+.add-form input { flex: 1 1 160px; width: auto; }
+
+.list { list-style: none; margin: 0 0 8px; padding: 0; }
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  margin-bottom: 4px;
+}
+
+/* 長い文章でも横にはみ出さないようにする */
+.text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+/* TODOの完了は、四角の中の ✓ と取り消し線で分かるようにする */
+.button.check { width: 48px; padding: 0; border-color: transparent; }
+
+.button.check::before {
+  content: "";
+  display: block;
+  width: 22px;
+  height: 22px;
+  margin: auto;
+  border: 1.5px solid var(--ink);
+  border-radius: 7px 4px 8px 4px;
+}
+
+.row.done .check::before {
+  content: "✓";
+  line-height: 19px;
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.row.done .text { text-decoration: line-through; color: var(--sub); }
+
+.since {
+  margin: 0 0 10px;
+  font-size: 1.4rem;
+  font-weight: bold;
+}
+
+.since.green { color: var(--green); }
+.since.yellow { color: var(--yellow); }
+.since.red { color: var(--red); }
+
+.details label {
+  display: block;
+  margin-top: 12px;
+  font-size: 0.85rem;
+  color: var(--sub);
+}
+
+.details input { display: block; font-size: 1rem; color: var(--ink); }
+
+.tag {
+  color: var(--sub);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.past p { margin: 0; }
+
+.sub,
+.empty { color: var(--sub); font-size: 0.8rem; }
+
+.notice,
+.error {
+  padding: 12px 14px;
+  border: 1.5px dashed var(--warn);
+  border-radius: 8px;
+  margin: 8px 0 16px;
+}
+
+.notice p { margin: 0 0 8px; }
+
+.error { color: var(--warn); font-weight: bold; }
+
+/* ファイル選択の欄は見た目を変えにくいので、ラベルをボタンの形にする */
+.file-label {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+}
+
+.file-label input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}

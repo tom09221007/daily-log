@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fdfcf7">
+  <!-- アプリ名は manifest.webmanifest から読んで入れる -->
+  <title></title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="header">
+    <h1 id="app-name"></h1>
+    <button type="button" id="open-settings" class="button">設定</button>
+  </header>
+
+  <p id="error" class="error" role="alert" hidden></p>
+
+  <main id="day-view">
+    <nav class="date-nav">
+      <button type="button" id="prev-day" class="button">前の日</button>
+      <h2><span id="date-title"></span></h2>
+      <button type="button" id="next-day" class="button">次の日</button>
+    </nav>
+
+    <div id="backup-notice" class="notice" hidden>
+      <p>しばらくバックアップしていません。</p>
+      <button type="button" id="notice-open-settings" class="button">書き出す画面へ</button>
+    </div>
+
+    <section class="card">
+      <h3><svg class="doodle" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h11v15H4z M7 12l3 3 9-10"/></svg><span id="todo-heading"></span></h3>
+      <ul id="todo-list" class="list"></ul>
+      <p id="todo-empty" class="empty"></p>
+      <form id="todo-form" class="add-form">
+        <input type="text" id="todo-input" aria-label="新しいTODO" placeholder="やることを追加" autocomplete="off">
+        <button type="submit" class="button primary">追加</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h3><svg class="doodle" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6q5-3 9 1 4-4 9-1v13q-5-2-9 1-4-3-9-1z M12 7v13"/></svg>読書</h3>
+      <p id="reading-since" class="since"></p>
+      <button type="button" id="reading-toggle" class="button record"></button>
+      <div id="reading-details" class="details">
+        <label>本のタイトル（任意）
+          <input type="text" id="reading-title" autocomplete="off">
+        </label>
+        <label>ひとこと（任意・学びにも出ます）
+          <input type="text" id="reading-comment" autocomplete="off">
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3><svg class="doodle" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l6-1q1 6 7 6 5 0 5 4v2H3z M3 16h18"/></svg>運動</h3>
+      <p id="workout-since" class="since"></p>
+      <button type="button" id="workout-toggle" class="button record"></button>
+      <div id="workout-details" class="details">
+        <label>内容（任意）
+          <input type="text" id="workout-part" placeholder="散歩、ゲーム、ジムなど" autocomplete="off">
+        </label>
+        <label>時間・分（任意）
+          <input type="number" id="workout-minutes" min="0" inputmode="numeric">
+        </label>
+      </div>
+    </section>
+
+    <section id="past-learning" class="card past" hidden>
+      <h3><svg class="doodle" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17h6 M10 21h4 M9 17q-4-3-4-7a7 7 0 0 1 14 0q0 4-4 7"/></svg>過去の学び</h3>
+      <p id="past-learning-text" class="text"></p>
+      <p id="past-learning-date" class="sub"></p>
+    </section>
+
+    <section class="card">
+      <h3><svg class="doodle" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z M14 6l4 4"/></svg>学び</h3>
+      <ul id="learning-list" class="list"></ul>
+      <p id="learning-empty" class="empty">まだありません</p>
+      <form id="learning-form" class="add-form">
+        <input type="text" id="learning-input" aria-label="新しい学び" placeholder="学びを1行で" autocomplete="off">
+        <button type="submit" class="button primary">追加</button>
+      </form>
+    </section>
+  </main>
+
+  <main id="settings-view" hidden>
+    <button type="button" id="close-settings" class="button">戻る</button>
+
+    <section class="card">
+      <h3>画面の明るさ</h3>
+      <div class="choices">
+        <button type="button" class="button" data-theme-choice="dark">暗い</button>
+        <button type="button" class="button" data-theme-choice="light">明るい</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>データの保護</h3>
+      <p id="persist-status"></p>
+    </section>
+
+    <section class="card">
+      <h3>バックアップ</h3>
+      <p id="last-backup"></p>
+      <button type="button" id="export" class="button primary">ファイルに書き出す</button>
+    </section>
+
+    <section class="card">
+      <h3>復元</h3>
+      <p>書き出したファイルを読み込みます。今のデータは置き換わります。</p>
+      <label class="button file-label">ファイルを選ぶ
+        <input type="file" id="import" accept=".json,application/json">
+      </label>
+    </section>
+
+    <p id="settings-message" class="notice" role="status" hidden></p>
+  </main>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

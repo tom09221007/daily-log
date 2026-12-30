@@ -1,0 +1,276 @@
+// 「日」画面の表示と操作。
+// 操作 → 保存 → 全部読み直して表示、の順にすることで、
+// 画面と保存データが食い違わないようにしている。
+
+import { loadAll, save, remove } from './db.js';
+import { addDays, formatDate } from './date.js';
+import {
+  daysSince, sinceLabel, sinceLevel, todosForDay,
+  collectLearnings, pickPastLearning, shouldRemindBackup, firstRecordDate,
+} from './rules.js';
+
+const $ = (id) => document.getElementById(id);
+
+// 色だけで状態を伝えないための言葉
+const LEVEL_WORDS = { green: '順調', yellow: 'そろそろ', red: 'あいています', none: '' };
+
+// 読書と運動は動きが同じなので、違うところだけを並べておく
+const RECORDS = [
+  {
+    kind: 'reading',
+    store: 'readings',
+    buttonText: '読んだ',
+    emptyDetails: { title: '', comment: '' },
+    fields: { title: 'reading-title', comment: 'reading-comment' },
+  },
+  {
+    kind: 'workout',
+    store: 'workouts',
+    buttonText: '運動した',
+    emptyDetails: { bodyPart: '', minutes: null },
+    fields: { bodyPart: 'workout-part', minutes: 'workout-minutes' },
+  },
+];
+
+let app; // app.js から受け取る道具（日付の確認、保存の実行など）
+let editingId = null; // いま直している学びの id
+let editingText = '';
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  // textContent を使うと、入力された <b> なども文字のまま表示される
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function button(text, onClick, className = 'button') {
+  const node = element('button', className, text);
+  node.type = 'button';
+  node.addEventListener('click', onClick);
+  return node;
+}
+
+// ---------- 操作 ----------
+
+// 1行の入力欄から追加する。
+// 先に欄を空にするのは、続けて2回押しても2件にならないようにするため。
+function setUpAddForm(formId, inputId, storeName, makeItem) {
+  $(formId).addEventListener('submit', (event) => {
+    event.preventDefault();
+    const input = $(inputId);
+    const text = input.value.trim();
+    if (!text) return;
+
+    const date = app.selectedDate();
+    input.value = '';
+    app.run(async () => {
+      try {
+        await save(storeName, { id: crypto.randomUUID(), ...makeItem(text, date) });
+      } catch (error) {
+        input.value = text; // 失敗したら、打った文字を戻す
+        throw error;
+      }
+    });
+  });
+}
+
+function toggleRecord(config) {
+  const date = app.selectedDate();
+  app.run(async () => {
+    const data = await loadAll();
+    const record = data[config.store].find((item) => item.date === date);
+
+    if (!record) {
+      await save(config.store, { id: crypto.randomUUID(), date, ...config.emptyDetails });
+      return;
+    }
+
+    const hasDetails = Object.keys(config.fields).some(
+      (key) => record[key] !== '' && record[key] !== null,
+    );
+    if (hasDetails && !confirm('入力した詳細も消えます。取り消しますか？')) return;
+    await remove(config.store, record.id);
+  });
+}
+
+function saveDetail(config, key, input) {
+  const date = app.selectedDate();
+  let value = input.value;
+  if (key === 'minutes') {
+    const number = Number(value);
+    value = value === '' || !Number.isFinite(number) || number < 0 ? null : number;
+  }
+
+  app.run(async () => {
+    const data = await loadAll();
+    const record = data[config.store].find((item) => item.date === date);
+    if (record) await save(config.store, { ...record, [key]: value });
+  });
+}
+
+export function initDayView(tools) {
+  app = tools;
+
+  $('prev-day').addEventListener('click', () => app.moveTo(addDays(app.selectedDate(), -1)));
+  $('next-day').addEventListener('click', () => app.moveTo(addDays(app.selectedDate(), 1)));
+
+  setUpAddForm('todo-form', 'todo-input', 'todos', (text, date) => (
+    { text, createdDate: date, completedDate: null }
+  ));
+  setUpAddForm('learning-form', 'learning-input', 'learnings', (text, date) => ({ text, date }));
+
+  for (const config of RECORDS) {
+    $(`${config.kind}-toggle`).addEventListener('click', () => toggleRecord(config));
+    for (const [key, inputId] of Object.entries(config.fields)) {
+      // 'input' は1文字打つたびに起きる。途中でアプリを閉じても消えないようにするため
+      $(inputId).addEventListener('input', () => saveDetail(config, key, $(inputId)));
+    }
+  }
+}
+
+// 画面を移るときに、書きかけや編集中の状態を片付ける
+export function resetDayInputs() {
+  editingId = null;
+  $('todo-input').value = '';
+  $('learning-input').value = '';
+}
+
+// ---------- 表示 ----------
+
+function renderTodos(data, selectedDate, today) {
+  const isToday = selectedDate === today;
+  const todos = todosForDay(data.todos, selectedDate, today);
+  // 未完了を上に、完了を下に並べる
+  todos.sort((a, b) => Number(a.completedDate !== null) - Number(b.completedDate !== null)
+    || a.createdDate.localeCompare(b.createdDate));
+
+  $('todo-heading').textContent = isToday ? '今日やること' : 'この日に完了したこと';
+  $('todo-form').hidden = !isToday;
+  $('todo-empty').textContent = isToday ? 'やることはありません' : 'ありません';
+  $('todo-empty').hidden = todos.length > 0;
+
+  const rows = todos.map((todo) => {
+    const done = todo.completedDate !== null;
+    const row = element('li', done ? 'row done' : 'row');
+
+    // 四角と ✓ は CSS で描くので、ボタンの中に文字は入れない
+    const toggle = button('', () => {
+      // 今日の画面で押せば今日の完了。過去の画面では取り消しだけができる
+      const completedDate = done ? null : today;
+      app.run(() => save('todos', { ...todo, completedDate }));
+    }, 'button check');
+    toggle.setAttribute('aria-label', `${todo.text}を${done ? '未完了に戻す' : '完了にする'}`);
+
+    const deleteButton = button('削除', () => app.run(() => remove('todos', todo.id)), 'button quiet');
+    row.append(toggle, element('span', 'text', todo.text), deleteButton);
+    return row;
+  });
+  $('todo-list').replaceChildren(...rows);
+}
+
+function renderRecord(config, data, selectedDate, today) {
+  const days = daysSince(data[config.store], today);
+  const level = sinceLevel(config.kind, days);
+  const since = $(`${config.kind}-since`);
+  since.className = `since ${level}`;
+  since.textContent = [sinceLabel(days), LEVEL_WORDS[level]].filter(Boolean).join('・');
+
+  const record = data[config.store].find((item) => item.date === selectedDate);
+  const toggle = $(`${config.kind}-toggle`);
+  toggle.textContent = record ? `✓ ${config.buttonText}（取り消す）` : config.buttonText;
+  toggle.classList.toggle('recorded', Boolean(record));
+  toggle.setAttribute('aria-pressed', String(Boolean(record)));
+
+  $(`${config.kind}-details`).hidden = !record;
+  for (const [key, inputId] of Object.entries(config.fields)) {
+    const input = $(inputId);
+    // 入力中の欄は書き換えない（カーソルが飛んでしまうため）
+    if (input !== document.activeElement) {
+      input.value = record?.[key] ?? '';
+    }
+  }
+}
+
+function learningRow(item) {
+  const row = element('li', 'row');
+
+  if (item.fromReading) {
+    // 読書のひとことは、読書の欄で直す
+    row.append(element('span', 'tag', '読書'), element('span', 'text', item.text));
+    return row;
+  }
+
+  if (item.id === editingId) {
+    const form = element('form', 'add-form');
+    const input = element('input');
+    input.type = 'text';
+    input.value = editingText;
+    input.setAttribute('aria-label', '学びを直す');
+    input.addEventListener('input', () => { editingText = input.value; });
+
+    const submit = element('button', 'button primary', '保存');
+    submit.type = 'submit';
+    const cancel = button('やめる', () => {
+      editingId = null;
+      app.refresh();
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const text = editingText.trim();
+      if (!text) return;
+      app.run(async () => {
+        await save('learnings', { id: item.id, date: item.date, text });
+        editingId = null;
+      });
+    });
+    form.append(input, submit, cancel);
+    row.append(form);
+    return row;
+  }
+
+  const edit = button('直す', () => {
+    editingId = item.id;
+    editingText = item.text;
+    app.refresh();
+  }, 'button quiet');
+  const deleteButton = button('削除', () => app.run(() => remove('learnings', item.id)), 'button quiet');
+  row.append(element('span', 'text', item.text), edit, deleteButton);
+  return row;
+}
+
+function renderLearnings(data, selectedDate, today) {
+  const all = collectLearnings(data.learnings, data.readings);
+
+  const ofDay = all.filter((item) => item.date === selectedDate);
+  $('learning-list').replaceChildren(...ofDay.map(learningRow));
+  $('learning-empty').hidden = ofDay.length > 0;
+
+  const past = pickPastLearning(all, today);
+  $('past-learning').hidden = !past;
+  if (past) {
+    $('past-learning-text').textContent = past.text;
+    $('past-learning-date').textContent = formatDate(past.date);
+  }
+}
+
+export function renderDayView(data, { selectedDate, today }) {
+  $('date-title').textContent = selectedDate === today
+    ? `今日 ${formatDate(today)}`
+    : formatDate(selectedDate);
+  // 未来の日には記録できないので、今日より先へは進めない
+  $('next-day').disabled = selectedDate >= today;
+
+  $('backup-notice').hidden = !shouldRemindBackup({
+    lastBackupDate: data.settings[0]?.lastBackupDate ?? null,
+    firstRecordDate: firstRecordDate(data),
+    today,
+  });
+
+  renderTodos(data, selectedDate, today);
+  for (const config of RECORDS) {
+    renderRecord(config, data, selectedDate, today);
+  }
+  renderLearnings(data, selectedDate, today);
+}

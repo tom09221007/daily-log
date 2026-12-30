@@ -1,0 +1,112 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  daysSince, sinceLabel, sinceLevel, todosForDay,
+  collectLearnings, pickPastLearning, shouldRemindBackup, firstRecordDate,
+} from '../js/rules.js';
+import { addDays } from '../js/date.js';
+
+const today = '2027-01-05';
+
+test('最後に記録した日からの日数を出す（順番がばらばらでもよい）', () => {
+  const records = [{ date: '2026-12-20' }, { date: '2026-12-30' }, { date: '2026-12-01' }];
+  assert.equal(daysSince(records, today), 6);
+});
+
+test('記録がなければ null、未来の記録は数えない', () => {
+  assert.equal(daysSince([], today), null);
+  assert.equal(daysSince([{ date: '2027-02-01' }], today), null);
+});
+
+test('〇日ぶりの言葉', () => {
+  assert.equal(sinceLabel(null), 'まだ記録なし');
+  assert.equal(sinceLabel(0), '今日やった');
+  assert.equal(sinceLabel(5), '5日ぶり');
+});
+
+test('読書の色は6・7・13・14日で切り替わる', () => {
+  assert.equal(sinceLevel('reading', 6), 'green');
+  assert.equal(sinceLevel('reading', 7), 'yellow');
+  assert.equal(sinceLevel('reading', 13), 'yellow');
+  assert.equal(sinceLevel('reading', 14), 'red');
+});
+
+test('ジムの色は3・4・6・7日で切り替わる', () => {
+  assert.equal(sinceLevel('workout', 3), 'green');
+  assert.equal(sinceLevel('workout', 4), 'yellow');
+  assert.equal(sinceLevel('workout', 6), 'yellow');
+  assert.equal(sinceLevel('workout', 7), 'red');
+});
+
+test('記録がないときは色を付けない', () => {
+  assert.equal(sinceLevel('reading', null), 'none');
+});
+
+const todos = [
+  { id: 'a', createdDate: '2026-12-01', completedDate: null },
+  { id: 'b', createdDate: '2027-01-04', completedDate: '2027-01-04' },
+  { id: 'c', createdDate: '2027-01-04', completedDate: today },
+];
+
+test('今日は、終わっていないTODOと今日完了したTODOを出す', () => {
+  assert.deepEqual(todosForDay(todos, today, today).map((t) => t.id), ['a', 'c']);
+});
+
+test('過去の日は、その日に完了したTODOだけを出す', () => {
+  assert.deepEqual(todosForDay(todos, '2027-01-04', today).map((t) => t.id), ['b']);
+});
+
+test('読書のひとことも学びとして集める（空のひとことは除く）', () => {
+  const learnings = [{ id: 'l1', date: today, text: '学び' }];
+  const readings = [
+    { id: 'r1', date: today, comment: 'ひとこと' },
+    { id: 'r2', date: '2027-01-01', comment: '' },
+  ];
+  assert.deepEqual(collectLearnings(learnings, readings), [
+    { id: 'l1', date: today, text: '学び', fromReading: false },
+    { id: 'r1', date: today, text: 'ひとこと', fromReading: true },
+  ]);
+});
+
+test('過去の学びは7日以上前からだけ選ぶ', () => {
+  const six = { id: 'x', date: addDays(today, -6) };
+  const seven = { id: 'y', date: addDays(today, -7) };
+  assert.equal(pickPastLearning([six], today), null);
+  assert.equal(pickPastLearning([six, seven], today), seven);
+});
+
+test('過去の学びは同じ日なら並び順が違っても同じ、日が変われば入れ替わる', () => {
+  const list = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id, date: '2026-11-01' }));
+  const first = pickPastLearning(list, today);
+  assert.equal(pickPastLearning([...list].reverse(), today), first);
+
+  const picked = new Set();
+  for (let i = 0; i < 30; i++) {
+    picked.add(pickPastLearning(list, addDays(today, i)).id);
+  }
+  assert.ok(picked.size >= 3);
+});
+
+test('バックアップのお知らせは、最後の書き出しから30日で出す', () => {
+  const base = { firstRecordDate: '2026-01-01', today };
+  assert.equal(shouldRemindBackup({ ...base, lastBackupDate: addDays(today, -29) }), false);
+  assert.equal(shouldRemindBackup({ ...base, lastBackupDate: addDays(today, -30) }), true);
+});
+
+test('一度も書き出していなければ、最初の記録から30日で出す', () => {
+  const base = { lastBackupDate: null, today };
+  assert.equal(shouldRemindBackup({ ...base, firstRecordDate: addDays(today, -29) }), false);
+  assert.equal(shouldRemindBackup({ ...base, firstRecordDate: addDays(today, -30) }), true);
+  assert.equal(shouldRemindBackup({ ...base, firstRecordDate: null }), false);
+});
+
+test('最初の記録の日を全種類から探す', () => {
+  const data = {
+    todos: [{ createdDate: '2026-12-10' }],
+    readings: [{ date: '2026-12-05' }],
+    workouts: [],
+    learnings: [{ date: '2026-12-20' }],
+  };
+  assert.equal(firstRecordDate(data), '2026-12-05');
+  assert.equal(firstRecordDate({ todos: [], readings: [], workouts: [], learnings: [] }), null);
+});
