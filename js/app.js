@@ -1,7 +1,7 @@
 // アプリの起動と、画面の切り替え。
 
 import { loadAll } from './db.js';
-import { todayString, monthOf } from './date.js';
+import { todayString, monthOf, formatDate } from './date.js';
 import { shouldShowGuide, markGuideSeen } from './view-guide.js';
 import { getTheme, applyTheme } from './theme.js';
 import { initSwipe } from './swipe.js';
@@ -58,12 +58,22 @@ function run(task) {
   });
 }
 
+// 進む向きに、短くすべらせる。direction は 1（次）か -1（前）
+function slide(viewId, direction) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  $(viewId).animate(
+    [{ transform: `translateX(${direction * 32}px)`, opacity: 0.3 }, { transform: 'none', opacity: 1 }],
+    { duration: 200, easing: 'ease-out' },
+  );
+}
+
 function moveTo(date) {
+  const direction = Math.sign(new Date(date) - new Date(state.selectedDate));
   // 入力欄を選んだまま日を移ると、前の日の文字が残り、移った先の記録を上書きしてしまう
   document.activeElement?.blur();
   state.selectedDate = date;
   resetDayInputs();
-  refresh();
+  refresh().then(() => direction && slide('day-view', direction));
 }
 
 // state の内容に合わせて、出す画面を1つだけ選ぶ
@@ -107,13 +117,15 @@ function showView(view) {
 }
 
 function showMonth(month) {
+  const direction = month > state.month ? 1 : -1;
   state.month = month;
-  refresh();
+  refresh().then(() => slide('month-view', direction));
 }
 
 function showWeek(date) {
+  const direction = date > state.week ? 1 : -1;
   state.week = date;
-  refresh();
+  refresh().then(() => slide('week-view', direction));
 }
 
 // 「週」や「月」で日付を押したとき
@@ -139,6 +151,7 @@ async function showAppName() {
   const manifest = await response.json();
   document.title = manifest.name;
   $('app-name').textContent = manifest.name;
+  $('splash-name').textContent = manifest.name;
 }
 
 // 保存データを自動で消さないように、ブラウザに頼む。断られても使える
@@ -161,6 +174,7 @@ const tools = {
 };
 
 applyTheme(getTheme());
+$('splash-date').textContent = formatDate(state.today);
 initDayView(tools);
 initSettingsView(tools);
 initWeekView(tools);

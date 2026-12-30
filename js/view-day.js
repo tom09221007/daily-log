@@ -19,6 +19,7 @@ const $ = (id) => document.getElementById(id);
 const RECORDS = [
   {
     kind: 'reading',
+    seal: '読書',
     store: 'readings',
     buttonText: () => '読んだ',
     recordsOf: (data) => data.readings,
@@ -28,6 +29,7 @@ const RECORDS = [
   },
   {
     kind: 'workout',
+    seal: '運動',
     store: 'workouts',
     buttonText: () => '運動した',
     recordsOf: (data) => data.workouts,
@@ -43,6 +45,7 @@ const itemAt = (data, slot) => data.customItems.find((item) => item.slot === slo
 for (let slot = 1; slot <= MAX_CUSTOM_ITEMS; slot++) {
   RECORDS.push({
     kind: `custom${slot}`,
+    seal: '記録', // 項目の名前は長いことがあり、はんこに入らない
     slot,
     store: 'customRecords',
     buttonText: () => '記録する',
@@ -118,6 +121,10 @@ function toggleRecord(config) {
 
     if (!record) {
       await save(config.store, { id: crypto.randomUUID(), date, ...config.emptyDetails(data) });
+      // 押した瞬間だけ動かす。画面を描き直すたびに動かないように、ここで印を付ける
+      const toggle = $(`${config.kind}-toggle`);
+      toggle.classList.add('press');
+      toggle.addEventListener('animationend', () => toggle.classList.remove('press'), { once: true });
       return;
     }
 
@@ -262,7 +269,9 @@ function renderRecord(config, data, selectedDate, today) {
   const record = config.recordsOf(data).find((item) => item.date === selectedDate);
   const toggle = $(`${config.kind}-toggle`);
   const doneText = config.slot ? '記録した' : config.buttonText();
-  toggle.textContent = record ? `✓ ${doneText}\n（取り消す）` : config.buttonText();
+  // 押したあとは角印。縦書きの2行にする
+  toggle.textContent = record ? `${config.seal}\n済` : config.buttonText();
+  toggle.setAttribute('aria-label', record ? `${doneText}（押すと取り消し）` : config.buttonText());
   toggle.classList.toggle('recorded', Boolean(record));
   toggle.setAttribute('aria-pressed', String(Boolean(record)));
 

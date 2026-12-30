@@ -17,6 +17,7 @@
   --green: #2f6f45;
   --yellow: #8a530b;
   --red: #b23a28;
+  --seal: #c0392b;
   --animal: #37434d; /* 育つ絵の色 */
   --sat: #1668b0; /* 土曜と日曜の文字 */
   --sun: #b23a28;
@@ -31,6 +32,7 @@
 
 /* 暗い画面では、色の値だけを入れ替える */
 :root[data-theme="dark"] {
+  --seal: #f09a86;
   color-scheme: dark;
   --bg: #1f2433;
   --ink: #e9e7dc;
@@ -198,11 +200,28 @@ h3 {
   transform: rotate(-8deg); /* 手で押したように、少し傾ける */
 }
 
-/* 記録済みは、実線にして中を塗る（文字の ✓ でも分かる） */
+/* 記録済みは、朱色の角印（形と「済」の字でも分かる） */
 .button.record.recorded {
-  border-style: solid;
-  background: var(--accent);
+  width: 88px;
+  height: 88px;
+  margin: 12px 4px 4px auto;
+  border: 6px solid var(--seal);
+  border-radius: 8px;
+  background: var(--seal);
   color: var(--bg);
+  font-family: 'Yu Mincho', 'Noto Serif CJK JP', serif;
+  font-size: 27px;
+  line-height: 1.15;
+  writing-mode: vertical-rl;
+  filter: url(#rough); /* インクのかすれ。形は index.html にある */
+}
+.button.record.recorded + .details::before {
+  content: "もう一度押すと取り消し";
+  display: block;
+  align-self: flex-end;
+  color: var(--sub);
+  font-size: 0.8rem;
+  text-align: right;
 }
 
 .button:disabled {
@@ -665,3 +684,35 @@ input::placeholder { color: var(--sub); }
 @media (prefers-reduced-motion: reduce) {
   .pet, .pet * { animation: none !important; }
 }
+
+/* ---------- タイトル画面 ---------- */
+
+/* ノートの表紙を少し見せて、自分で消える。JavaScriptが止まっても残らないようにCSSだけで消す */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  padding: 0 32px 0 64px;
+  border-left: 32px solid #35496b;
+  background: repeating-linear-gradient(transparent 0 31px, color-mix(in srgb, var(--line) 55%, transparent) 31px 32px), var(--bg);
+  font-family: 'Yu Mincho', 'Noto Serif CJK JP', serif;
+  font-weight: bold;
+  animation: splash-out 0.3s 1.2s forwards;
+}
+.splash p { margin: 0; }
+#splash-name { width: fit-content; font-size: 2.6rem; background: linear-gradient(transparent 58%, var(--marker) 58% 92%, transparent 92%); }
+@keyframes splash-out { to { opacity: 0; visibility: hidden; } }
+
+/* ---------- はんこを押す動き ---------- */
+
+/* 「動きを減らす」にしている人には動かさない */
+@media (prefers-reduced-motion: no-preference) {
+  .button.record.press { animation: stamp-press 0.25s ease-in; }
+}
+@keyframes stamp-press { from { transform: rotate(-8deg) scale(1.5); opacity: 0.3; } }
+
+body { overflow-x: clip; } /* 画面がすべる間に、横スクロールが出ないようにする */
