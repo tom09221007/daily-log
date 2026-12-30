@@ -136,9 +136,13 @@ h3 {
 #reading-toggle { background: var(--reading); color: var(--on-record); }
 #workout-toggle { background: var(--workout); color: var(--on-record); border-radius: 6px 15px 7px 14px; }
 
+/* 追加した項目のボタン。色は JavaScript が --item に入れる */
+.button.record.custom { background: var(--item); color: #ffffff; }
+
 /* 記録済みは、塗りをやめて点線にする（文字の ✓ でも分かる） */
 #reading-toggle.recorded,
-#workout-toggle.recorded {
+#workout-toggle.recorded,
+.button.record.custom.recorded {
   background: transparent;
   color: var(--ink);
   border-style: dashed;
@@ -319,7 +323,7 @@ input::placeholder { color: var(--sub); }
 .marks {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  grid-template-rows: 21px 21px;
+  grid-auto-rows: 21px;
   gap: 1px;
 }
 
@@ -358,3 +362,42 @@ input::placeholder { color: var(--sub); }
 
 .legend li { display: flex; align-items: center; gap: 5px; }
 .legend .mark { width: 22px; height: 21px; }
+
+/* ---------- 凡例のフィルター ---------- */
+
+.legend .button.filter {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 10px;
+}
+
+/* 表示中は ✓ を付ける。色だけに頼らない */
+.filter[aria-pressed="true"]::before { content: "✓"; }
+.filter[aria-pressed="false"] { border-style: dashed; color: var(--sub); }
+.filter[aria-pressed="false"] .mark { opacity: 0.35; }
+
+/* ---------- 自分の項目 ---------- */
+
+.item-form label { display: block; margin-bottom: 10px; }
+.item-form fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0 0 10px;
+  padding: 0;
+  border: 0;
+}
+.item-form .choice { display: flex; align-items: center; gap: 6px; min-height: 48px; margin: 0; }
+.choice input { width: 20px; height: 20px; }
+.dot { width: 20px; height: 20px; border-radius: 6px; }
+
+.item-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: #ffffff;
+}

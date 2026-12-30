@@ -9,6 +9,10 @@ function sampleData() {
     workouts: [{ id: 'w1', date: '2026-12-29', bodyPart: '脚', minutes: 30 }],
     learnings: [{ id: 'l1', date: '2026-12-28', text: '<b>学び</b>' }],
     settings: [{ id: 'main', lastBackupDate: '2026-12-30' }],
+    customItems: [
+      { id: 'c1', slot: 1, name: '英語', color: 'purple', icon: 'star', greenDays: 3, yellowDays: 6 },
+    ],
+    customRecords: [{ id: 'x1', itemId: 'c1', date: '2026-12-30', text: '単語' }],
   };
 }
 
@@ -24,7 +28,7 @@ test('書き出した内容をそのまま元に戻せる', () => {
 });
 
 test('版番号が入っている', () => {
-  assert.equal(JSON.parse(createBackupText(sampleData())).schemaVersion, 1);
+  assert.equal(JSON.parse(createBackupText(sampleData())).schemaVersion, 2);
 });
 
 test('JSONでないファイルは断る', () => {
@@ -61,4 +65,33 @@ test('idの重複や、同じ日の読書が2件あるファイルは断る', ()
   const sameDay = broken((f) => { f.data.readings.push({ ...f.data.readings[0], id: 'r2' }); });
   assert.throws(() => parseBackupText(sameId), /こわれています/);
   assert.throws(() => parseBackupText(sameDay), /こわれています/);
+});
+
+test('前の版（1）のバックアップも読み込める', () => {
+  const old = broken((f) => {
+    f.schemaVersion = 1;
+    delete f.data.customItems;
+    delete f.data.customRecords;
+  });
+  const data = parseBackupText(old);
+  assert.deepEqual(data.todos, sampleData().todos);
+  assert.deepEqual(data.customItems, []);
+  assert.deepEqual(data.customRecords, []);
+});
+
+test('追加した項目の形がおかしいファイルは断る', () => {
+  const changes = [
+    (f) => { delete f.data.customItems; },
+    (f) => { f.data.customItems[0].slot = 3; },
+    (f) => { f.data.customItems[0].color = 'red;}'; },
+    (f) => { f.data.customItems[0].icon = 'toString'; },
+    (f) => { f.data.customItems[0].name = ''; },
+    (f) => { f.data.customItems[0].yellowDays = 1; },
+    (f) => { f.data.customItems.push({ ...f.data.customItems[0], id: 'c2' }); },
+    (f) => { f.data.customRecords[0].itemId = 'ない'; },
+    (f) => { f.data.customRecords.push({ ...f.data.customRecords[0], id: 'x2' }); },
+  ];
+  for (const change of changes) {
+    assert.throws(() => parseBackupText(broken(change)), /こわれています/);
+  }
 });

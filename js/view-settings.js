@@ -1,9 +1,11 @@
 // 設定画面の表示と操作（データの保護、書き出し、復元）。
 
-import { loadAll, save, replaceAll } from './db.js';
+import { loadAll, save, replaceAll, removeCustomItem } from './db.js';
 import { formatDate, todayString } from './date.js';
 import { createBackupText, parseBackupText } from './backup.js';
 import { getTheme, setTheme } from './theme.js';
+import { checkItemInput, freeSlot, sortBySlot } from './rules.js';
+import { ITEM_COLORS, ITEM_ICONS } from './config.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -52,7 +54,8 @@ async function importBackup(input) {
   }
 
   const summary = `TODO ${data.todos.length}件、読書 ${data.readings.length}件、`
-    + `ジム ${data.workouts.length}件、学び ${data.learnings.length}件`;
+    + `運動 ${data.workouts.length}件、学び ${data.learnings.length}件、`
+    + `自分の項目 ${data.customItems.length}個（記録 ${data.customRecords.length}件）`;
   if (!confirm(`今のデータをすべて消して、ファイルの内容（${summary}）に置き換えます。よいですか？`)) {
     return;
   }
@@ -71,7 +74,116 @@ function renderThemeChoices() {
   }
 }
 
+// ---------- 自分の項目 ----------
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+function iconElement(d) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('class', 'doodle');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(SVG_NS, 'path');
+  path.setAttribute('d', d);
+  svg.append(path);
+  return svg;
+}
+
+// 色と絵の選択肢を作る。色だけ・絵だけで伝えないように、名前も付ける
+function addChoices(containerId, groupName, choices, makeMark) {
+  Object.entries(choices).forEach(([key, choice], index) => {
+    const label = document.createElement('label');
+    label.className = 'choice';
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = groupName;
+    radio.value = key;
+    radio.defaultChecked = index === 0;
+    label.append(radio, makeMark(choice), choice.name);
+    $(containerId).append(label);
+  });
+}
+
+function showItemError(text) {
+  $('item-error').textContent = text;
+  $('item-error').hidden = text === '';
+}
+
+// 空欄は 0 ではなく「入力なし」として扱う
+const readDays = (id) => ($(id).value.trim() === '' ? NaN : Number($(id).value));
+
+function addItem(event) {
+  event.preventDefault();
+  const form = $('item-form');
+  const input = {
+    name: $('item-name').value.trim(),
+    color: form.elements['item-color'].value,
+    icon: form.elements['item-icon'].value,
+    greenDays: readDays('item-green'),
+    yellowDays: readDays('item-yellow'),
+  };
+
+  const problem = checkItemInput(input);
+  showItemError(problem);
+  if (problem) return;
+
+  app.run(async () => {
+    const slot = freeSlot((await loadAll()).customItems);
+    if (slot === null) return;
+    await save('customItems', { id: crypto.randomUUID(), slot, ...input });
+    form.reset();
+  });
+}
+
+function deleteItem(item) {
+  app.run(async () => {
+    const data = await loadAll();
+    const count = data.customRecords.filter((record) => record.itemId === item.id).length;
+    if (!confirm(`「${item.name}」を削除します。記録${count}件も消え、元に戻せません。よいですか？`)) return;
+    await removeCustomItem(item.id);
+  });
+}
+
+function renderItems(items) {
+  const rows = sortBySlot(items).map((item) => {
+    const row = document.createElement('li');
+    row.className = 'row';
+
+    const mark = document.createElement('span');
+    mark.className = 'item-mark';
+    mark.style.background = ITEM_COLORS[item.color].value;
+    mark.append(iconElement(ITEM_ICONS[item.icon].d));
+
+    const name = document.createElement('span');
+    name.className = 'text';
+    name.textContent = item.name;
+
+    const deleteButton = document.createElement('button');
+    deleteButton.type = 'button';
+    deleteButton.className = 'button quiet';
+    deleteButton.textContent = '削除';
+    deleteButton.addEventListener('click', () => deleteItem(item));
+
+    row.append(mark, name, deleteButton);
+    return row;
+  });
+  $('item-list').replaceChildren(...rows);
+
+  const full = freeSlot(items) === null;
+  $('item-form').hidden = full;
+  $('item-full').hidden = !full;
+}
+
 export function initSettingsView(tools) {
+  addChoices('item-colors', 'item-color', ITEM_COLORS, (color) => {
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    dot.style.background = color.value;
+    return dot;
+  });
+  addChoices('item-icons', 'item-icon', ITEM_ICONS, (icon) => iconElement(icon.d));
+  $('item-form').addEventListener('submit', addItem);
+
   for (const button of document.querySelectorAll('[data-theme-choice]')) {
     button.addEventListener('click', () => {
       setTheme(button.dataset.themeChoice);
@@ -90,6 +202,8 @@ export function clearSettingsMessage() {
 }
 
 export function renderSettingsView(data, { persisted }) {
+  renderItems(data.customItems);
+
   const lastDate = data.settings[0]?.lastBackupDate;
   $('last-backup').textContent = lastDate
     ? `最後の書き出し：${formatDate(lastDate)}`

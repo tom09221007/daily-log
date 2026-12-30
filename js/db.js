@@ -3,8 +3,10 @@
 // ここで Promise に包み、ほかのファイルでは await だけで使えるようにする。
 
 const DB_NAME = 'daily-log';
-const DB_VERSION = 1;
-const STORE_NAMES = ['todos', 'readings', 'workouts', 'learnings', 'settings'];
+const DB_VERSION = 2;
+const STORE_NAMES = [
+  'todos', 'readings', 'workouts', 'learnings', 'settings', 'customItems', 'customRecords',
+];
 
 let dbPromise = null;
 
@@ -16,15 +18,26 @@ function openDatabase() {
     request.onupgradeneeded = () => {
       const db = request.result;
       for (const name of STORE_NAMES) {
+        // 版を上げるときは、すでにある入れ物はそのままにする（中のデータを残すため）
+        if (db.objectStoreNames.contains(name)) continue;
         const store = db.createObjectStore(name, { keyPath: 'id' });
         // 読書と運動は1日1件。同じ日の2件目は保存できないようにする
         if (name === 'readings' || name === 'workouts') {
           store.createIndex('date', 'date', { unique: true });
         }
+        // 追加した項目も、1つの項目につき1日1件
+        if (name === 'customRecords') {
+          store.createIndex('itemDate', ['itemId', 'date'], { unique: true });
+        }
       }
     };
 
-    request.onsuccess = () => resolve(request.result);
+    request.onsuccess = () => {
+      const db = request.result;
+      // 新しい版のアプリが開かれたら、古い画面は接続を閉じて道をゆずる
+      db.onversionchange = () => db.close();
+      resolve(db);
+    };
     request.onerror = () => reject(request.error);
   });
 }
@@ -97,5 +110,18 @@ export function replaceAll(data) {
         store.add(item);
       }
     }
+  });
+}
+
+// 追加した項目を、その記録ごと消す。途中で失敗すればどちらも残る
+export function removeCustomItem(itemId) {
+  return transaction(['customItems', 'customRecords'], 'readwrite', (tx) => {
+    tx.objectStore('customItems').delete(itemId);
+    const request = tx.objectStore('customRecords').getAll();
+    request.onsuccess = () => {
+      for (const record of request.result) {
+        if (record.itemId === itemId) tx.objectStore('customRecords').delete(record.id);
+      }
+    };
   });
 }

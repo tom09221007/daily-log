@@ -73,6 +73,28 @@
       </div>
     </section>
 
+    <section id="custom1-card" class="card" hidden>
+      <h3><svg class="doodle" viewBox="0 0 24 24" aria-hidden="true"><path id="custom1-icon"/></svg><span id="custom1-name"></span></h3>
+      <p id="custom1-since" class="since"></p>
+      <button type="button" id="custom1-toggle" class="button record custom"></button>
+      <div id="custom1-details" class="details">
+        <label>内容（任意）
+          <input type="text" id="custom1-text" autocomplete="off">
+        </label>
+      </div>
+    </section>
+
+    <section id="custom2-card" class="card" hidden>
+      <h3><svg class="doodle" viewBox="0 0 24 24" aria-hidden="true"><path id="custom2-icon"/></svg><span id="custom2-name"></span></h3>
+      <p id="custom2-since" class="since"></p>
+      <button type="button" id="custom2-toggle" class="button record custom"></button>
+      <div id="custom2-details" class="details">
+        <label>内容（任意）
+          <input type="text" id="custom2-text" autocomplete="off">
+        </label>
+      </div>
+    </section>
+
     <section id="past-learning" class="card past" hidden>
       <h3><svg class="doodle" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17h6 M10 21h4 M9 17q-4-3-4-7a7 7 0 0 1 14 0q0 4-4 7"/></svg>過去の学び</h3>
       <p id="past-learning-text" class="text"></p>
@@ -100,7 +122,7 @@
       <span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>日</span>
     </div>
     <div id="calendar" class="calendar"></div>
-    <ul id="legend" class="legend" aria-label="凡例"></ul>
+    <ul id="legend" class="legend" aria-label="表示する印（押すと切り替え）"></ul>
   </main>
 
   <main id="settings-view" hidden>
@@ -112,6 +134,27 @@
         <button type="button" class="button" data-theme-choice="dark">暗い</button>
         <button type="button" class="button" data-theme-choice="light">明るい</button>
       </div>
+    </section>
+
+    <section class="card">
+      <h3>自分の項目</h3>
+      <ul id="item-list" class="list"></ul>
+      <p id="item-full" class="empty">追加できるのは2つまでです。</p>
+      <form id="item-form" class="item-form">
+        <label>名前
+          <input type="text" id="item-name" maxlength="10" placeholder="英語、ストレッチなど" autocomplete="off">
+        </label>
+        <fieldset id="item-colors"><legend>色</legend></fieldset>
+        <fieldset id="item-icons"><legend>絵</legend></fieldset>
+        <label>緑にする日数（この日数まで）
+          <input type="number" id="item-green" min="0" inputmode="numeric" value="3">
+        </label>
+        <label>黄にする日数（この日数まで。超えると赤）
+          <input type="number" id="item-yellow" min="0" inputmode="numeric" value="6">
+        </label>
+        <p id="item-error" class="error" role="alert" hidden></p>
+        <button type="submit" class="button primary">項目を追加</button>
+      </form>
     </section>
 
     <section class="card">

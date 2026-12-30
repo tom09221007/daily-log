@@ -1,7 +1,8 @@
 // バックアップファイルの作成と、読み込むときの中身の確認。
 // 保存（IndexedDB）には触らない。確認がすべて通ってから保存するため。
 
-import { SCHEMA_VERSION } from './config.js';
+import { SCHEMA_VERSION, ITEM_COLORS, ITEM_ICONS } from './config.js';
+import { checkItemInput } from './rules.js';
 import { isDateString } from './date.js';
 
 const APP_ID = 'daily-log';
@@ -10,6 +11,11 @@ const BROKEN_MESSAGE = 'ファイルの中身がこわれています。';
 const isText = (value) => typeof value === 'string';
 const isOptionalDate = (value) => value === null || isDateString(value);
 const isMinutes = (value) => value === null || (Number.isFinite(value) && value >= 0);
+const isSlot = (value) => value === 1 || value === 2;
+const isNumber = (value) => Number.isFinite(value);
+// Object.hasOwn を使うと、'toString' のような元からある名前を通さない
+const isColor = (value) => isText(value) && Object.hasOwn(ITEM_COLORS, value);
+const isIcon = (value) => isText(value) && Object.hasOwn(ITEM_ICONS, value);
 
 // 種類ごとの「項目名」と「正しい形かを調べる関数」
 const SHAPES = {
@@ -18,6 +24,11 @@ const SHAPES = {
   workouts: { id: isText, date: isDateString, bodyPart: isText, minutes: isMinutes },
   learnings: { id: isText, date: isDateString, text: isText },
   settings: { id: isText, lastBackupDate: isOptionalDate },
+  customItems: {
+    id: isText, slot: isSlot, name: isText, color: isColor, icon: isIcon,
+    greenDays: isNumber, yellowDays: isNumber,
+  },
+  customRecords: { id: isText, itemId: isText, date: isDateString, text: isText },
 };
 
 export function createBackupText(data) {
@@ -51,6 +62,26 @@ function checkOnePerDay(list) {
   if (dates.size !== list.length) throw new Error(BROKEN_MESSAGE);
 }
 
+// 追加した項目と、その記録のつじつまを確かめる
+function checkCustom(items, records) {
+  const used = [];
+  for (const item of items) {
+    // 同じ場所に2つは置けない。名前と日数は、追加するときと同じ決まり
+    if (used.some((other) => other.slot === item.slot) || checkItemInput(item)) {
+      throw new Error(BROKEN_MESSAGE);
+    }
+    used.push(item);
+  }
+
+  const ids = new Set(items.map((item) => item.id));
+  const days = new Set();
+  for (const record of records) {
+    const key = JSON.stringify([record.itemId, record.date]);
+    if (!ids.has(record.itemId) || days.has(key)) throw new Error(BROKEN_MESSAGE);
+    days.add(key);
+  }
+}
+
 export function parseBackupText(text) {
   let file;
   try {
@@ -62,15 +93,19 @@ export function parseBackupText(text) {
   if (file === null || file.app !== APP_ID || file.data === null || typeof file.data !== 'object') {
     throw new Error('このアプリのバックアップファイルではありません。');
   }
-  if (file.schemaVersion !== SCHEMA_VERSION) {
+  // 版1は、追加した項目がないだけなので読み込める
+  if (file.schemaVersion !== 1 && file.schemaVersion !== SCHEMA_VERSION) {
     throw new Error('版番号が違うため、このアプリでは読み込めません。');
   }
 
   const data = {};
   for (const [name, shape] of Object.entries(SHAPES)) {
-    data[name] = checkList(file.data[name], shape);
+    const isNewInVersion2 = name === 'customItems' || name === 'customRecords';
+    const list = file.schemaVersion === 1 && isNewInVersion2 ? [] : file.data[name];
+    data[name] = checkList(list, shape);
   }
   checkOnePerDay(data.readings);
   checkOnePerDay(data.workouts);
+  checkCustom(data.customItems, data.customRecords);
   return data;
 }

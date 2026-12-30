@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   daysSince, sinceLabel, sinceLevel, todosForDay,
   collectLearnings, pickPastLearning, shouldRemindBackup, firstRecordDate, marksByDate,
+  levelByLimits, freeSlot, checkItemInput,
 } from '../js/rules.js';
 import { addDays } from '../js/date.js';
 
@@ -131,4 +132,48 @@ test('日ごとの印は、記録の種類に合わせて付ける', () => {
   assert.deepEqual(marks.get('2026-12-03'), ['todo']);
   assert.equal(marks.has('2026-12-04'), false);
   assert.deepEqual(marks.get('2026-12-05'), ['learning']);
+});
+
+test('自分で決めた日数でも色が切り替わる', () => {
+  const limits = { green: 1, yellow: 2 };
+  assert.equal(levelByLimits(limits, null), 'none');
+  assert.equal(levelByLimits(limits, 1), 'green');
+  assert.equal(levelByLimits(limits, 2), 'yellow');
+  assert.equal(levelByLimits(limits, 3), 'red');
+});
+
+test('追加する項目は、空いている場所（1か2）に入れる', () => {
+  assert.equal(freeSlot([]), 1);
+  assert.equal(freeSlot([{ slot: 1 }]), 2);
+  assert.equal(freeSlot([{ slot: 2 }]), 1);
+  assert.equal(freeSlot([{ slot: 1 }, { slot: 2 }]), null);
+});
+
+test('追加する項目の入力を確かめる', () => {
+  const ok = { name: '英語', greenDays: 3, yellowDays: 6 };
+  assert.equal(checkItemInput(ok), '');
+  assert.match(checkItemInput({ ...ok, name: '' }), /名前/);
+  assert.match(checkItemInput({ ...ok, greenDays: 1.5 }), /日数/);
+  assert.match(checkItemInput({ ...ok, greenDays: -1 }), /日数/);
+  assert.match(checkItemInput({ ...ok, yellowDays: 2 }), /黄/);
+});
+
+test('追加した項目の印は、項目のidで付ける（場所の順）', () => {
+  const marks = marksByDate({
+    readings: [], workouts: [], todos: [], learnings: [],
+    customItems: [{ id: 'b', slot: 2 }, { id: 'a', slot: 1 }],
+    customRecords: [
+      { itemId: 'b', date: '2026-12-01' },
+      { itemId: 'a', date: '2026-12-01' },
+    ],
+  });
+  assert.deepEqual(marks.get('2026-12-01'), ['a', 'b']);
+});
+
+test('追加した項目の記録も、最初の記録の日に数える', () => {
+  const data = {
+    todos: [], readings: [], workouts: [], learnings: [],
+    customRecords: [{ date: '2026-11-01' }],
+  };
+  assert.equal(firstRecordDate(data), '2026-11-01');
 });

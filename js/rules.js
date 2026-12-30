@@ -2,7 +2,10 @@
 // 画面にも保存にも触らないので、自動テストで確かめられる。
 
 import { diffDays } from './date.js';
-import { SINCE_LIMITS, BACKUP_REMIND_DAYS, PAST_LEARNING_MIN_DAYS } from './config.js';
+import {
+  SINCE_LIMITS, BACKUP_REMIND_DAYS, PAST_LEARNING_MIN_DAYS,
+  MAX_CUSTOM_ITEMS, MAX_NAME_LENGTH,
+} from './config.js';
 
 // 最後に記録した日から今日まで何日か。記録がなければ null
 export function daysSince(records, today) {
@@ -22,11 +25,41 @@ export function sinceLabel(days) {
   return `${days}日ぶり`;
 }
 
-export function sinceLevel(kind, days) {
+export function levelByLimits(limits, days) {
   if (days === null) return 'none';
-  if (days <= SINCE_LIMITS[kind].green) return 'green';
-  if (days <= SINCE_LIMITS[kind].yellow) return 'yellow';
+  if (days <= limits.green) return 'green';
+  if (days <= limits.yellow) return 'yellow';
   return 'red';
+}
+
+export function sinceLevel(kind, days) {
+  return levelByLimits(SINCE_LIMITS[kind], days);
+}
+
+// 追加した項目を、決まった場所の順に並べる
+export function sortBySlot(items) {
+  return [...items].sort((a, b) => a.slot - b.slot);
+}
+
+// 次に追加する項目の場所。空きがなければ null
+export function freeSlot(items) {
+  for (let slot = 1; slot <= MAX_CUSTOM_ITEMS; slot++) {
+    if (!items.some((item) => item.slot === slot)) return slot;
+  }
+  return null;
+}
+
+// 入力に問題があれば、画面に出す言葉を返す。なければ空の文字
+export function checkItemInput({ name, greenDays, yellowDays }) {
+  if (!name || name.length > MAX_NAME_LENGTH) {
+    return `名前は1〜${MAX_NAME_LENGTH}文字で入れてください。`;
+  }
+  const isDays = (value) => Number.isInteger(value) && value >= 0;
+  if (!isDays(greenDays) || !isDays(yellowDays)) {
+    return '日数は0以上の整数で入れてください。';
+  }
+  if (yellowDays < greenDays) return '黄の日数は、緑の日数以上にしてください。';
+  return '';
 }
 
 export function todosForDay(todos, selectedDate, today) {
@@ -84,6 +117,7 @@ export function firstRecordDate(data) {
     ...data.readings.map((item) => item.date),
     ...data.workouts.map((item) => item.date),
     ...data.learnings.map((item) => item.date),
+    ...(data.customRecords ?? []).map((item) => item.date),
   ];
   if (dates.length === 0) return null;
   // 'YYYY-MM-DD' は文字として並べると日付の順になる
@@ -106,6 +140,13 @@ export function marksByDate(data) {
     todo: data.todos.map((todo) => todo.completedDate).filter(Boolean),
     learning: collectLearnings(data.learnings, data.readings).map((item) => item.date),
   };
+
+  // 追加した項目は、id を印の名前にする（3段目に、場所の順で並ぶ）
+  for (const item of sortBySlot(data.customItems ?? [])) {
+    days[item.id] = (data.customRecords ?? [])
+      .filter((record) => record.itemId === item.id)
+      .map((record) => record.date);
+  }
 
   const marks = new Map();
   for (const [kind, dates] of Object.entries(days)) {

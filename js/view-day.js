@@ -5,32 +5,59 @@
 import { loadAll, save, remove } from './db.js';
 import { addDays, formatDate } from './date.js';
 import {
-  daysSince, sinceLabel, sinceLevel, todosForDay,
+  daysSince, sinceLabel, sinceLevel, levelByLimits, todosForDay,
   collectLearnings, pickPastLearning, shouldRemindBackup, firstRecordDate,
 } from './rules.js';
+import { ITEM_COLORS, ITEM_ICONS, MAX_CUSTOM_ITEMS } from './config.js';
 
 const $ = (id) => document.getElementById(id);
 
 // 色だけで状態を伝えないための言葉
 const LEVEL_WORDS = { green: '順調', yellow: 'そろそろ', red: 'あいています', none: '' };
 
-// 読書と運動は動きが同じなので、違うところだけを並べておく
+// どの記録も動きは同じなので、違うところだけを並べておく
 const RECORDS = [
   {
     kind: 'reading',
     store: 'readings',
-    buttonText: '読んだ',
-    emptyDetails: { title: '', comment: '' },
+    buttonText: () => '読んだ',
+    recordsOf: (data) => data.readings,
+    level: (data, days) => sinceLevel('reading', days),
+    emptyDetails: () => ({ title: '', comment: '' }),
     fields: { title: 'reading-title', comment: 'reading-comment' },
   },
   {
     kind: 'workout',
     store: 'workouts',
-    buttonText: '運動した',
-    emptyDetails: { bodyPart: '', minutes: null },
+    buttonText: () => '運動した',
+    recordsOf: (data) => data.workouts,
+    level: (data, days) => sinceLevel('workout', days),
+    emptyDetails: () => ({ bodyPart: '', minutes: null }),
     fields: { bodyPart: 'workout-part', minutes: 'workout-minutes' },
   },
 ];
+
+// 自分で追加した項目は、場所（1か2）ごとに画面の枠を用意してある
+const itemAt = (data, slot) => data.customItems.find((item) => item.slot === slot);
+
+for (let slot = 1; slot <= MAX_CUSTOM_ITEMS; slot++) {
+  RECORDS.push({
+    kind: `custom${slot}`,
+    slot,
+    store: 'customRecords',
+    buttonText: () => '記録する',
+    recordsOf: (data) => {
+      const item = itemAt(data, slot);
+      return item ? data.customRecords.filter((record) => record.itemId === item.id) : [];
+    },
+    level: (data, days) => {
+      const item = itemAt(data, slot);
+      return item ? levelByLimits({ green: item.greenDays, yellow: item.yellowDays }, days) : 'none';
+    },
+    emptyDetails: (data) => ({ itemId: itemAt(data, slot).id, text: '' }),
+    fields: { text: `custom${slot}-text` },
+  });
+}
 
 let app; // app.js から受け取る道具（日付の確認、保存の実行など）
 let editingId = null; // いま直している学びの id
@@ -79,10 +106,10 @@ function toggleRecord(config) {
   const date = app.selectedDate();
   app.run(async () => {
     const data = await loadAll();
-    const record = data[config.store].find((item) => item.date === date);
+    const record = config.recordsOf(data).find((item) => item.date === date);
 
     if (!record) {
-      await save(config.store, { id: crypto.randomUUID(), date, ...config.emptyDetails });
+      await save(config.store, { id: crypto.randomUUID(), date, ...config.emptyDetails(data) });
       return;
     }
 
@@ -104,7 +131,7 @@ function saveDetail(config, key, input) {
 
   app.run(async () => {
     const data = await loadAll();
-    const record = data[config.store].find((item) => item.date === date);
+    const record = config.recordsOf(data).find((item) => item.date === date);
     if (record) await save(config.store, { ...record, [key]: value });
   });
 }
@@ -170,15 +197,26 @@ function renderTodos(data, selectedDate, today) {
 }
 
 function renderRecord(config, data, selectedDate, today) {
-  const days = daysSince(data[config.store], today);
-  const level = sinceLevel(config.kind, days);
+  // 追加した項目の枠は、その場所に項目があるときだけ出す
+  if (config.slot) {
+    const item = itemAt(data, config.slot);
+    $(`${config.kind}-card`).hidden = !item;
+    if (!item) return;
+    $(`${config.kind}-name`).textContent = item.name;
+    $(`${config.kind}-icon`).setAttribute('d', ITEM_ICONS[item.icon].d);
+    $(`${config.kind}-toggle`).style.setProperty('--item', ITEM_COLORS[item.color].value);
+  }
+
+  const days = daysSince(config.recordsOf(data), today);
+  const level = config.level(data, days);
   const since = $(`${config.kind}-since`);
   since.className = `since ${level}`;
   since.textContent = [sinceLabel(days), LEVEL_WORDS[level]].filter(Boolean).join('・');
 
-  const record = data[config.store].find((item) => item.date === selectedDate);
+  const record = config.recordsOf(data).find((item) => item.date === selectedDate);
   const toggle = $(`${config.kind}-toggle`);
-  toggle.textContent = record ? `✓ ${config.buttonText}（取り消す）` : config.buttonText;
+  const doneText = config.slot ? '記録した' : config.buttonText();
+  toggle.textContent = record ? `✓ ${doneText}（取り消す）` : config.buttonText();
   toggle.classList.toggle('recorded', Boolean(record));
   toggle.setAttribute('aria-pressed', String(Boolean(record)));
 

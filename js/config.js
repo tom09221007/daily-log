@@ -14,4 +14,27 @@ export const BACKUP_REMIND_DAYS = 30;
 export const PAST_LEARNING_MIN_DAYS = 7;
 
 // バックアップファイルの形の版番号。保存する項目を変えたら数字を上げる
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
+
+// ---------- 自分で追加する項目 ----------
+// 追加できる数。月のカレンダーの3段目が2マスなので、2つまで
+export const MAX_CUSTOM_ITEMS = 2;
+export const MAX_NAME_LENGTH = 10;
+
+// 選べる色。白い絵と白い文字が読める濃さにしている
+export const ITEM_COLORS = {
+  purple: { name: 'むらさき', value: '#6b4fa0' },
+  pink: { name: 'ピンク', value: '#a8456f' },
+  teal: { name: 'みどり青', value: '#17726a' },
+  gray: { name: 'はいいろ', value: '#5a6478' },
+};
+
+// 選べる小さな絵（d は線の形）
+export const ITEM_ICONS = {
+  star: { name: '星', d: 'M12 3l2.7 6 6.3.6-4.8 4.3 1.4 6.4L12 17l-5.6 3.3 1.4-6.4L3 9.6 9.3 9z' },
+  heart: { name: 'ハート', d: 'M12 20C5 15 3 11 4 8c1-4 6-4 8 0 2-4 7-4 8 0 1 3-1 7-8 12z' },
+  music: { name: '音ぷ', d: 'M9 18V5l11-2v13 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z' },
+  drop: { name: 'しずく', d: 'M12 3q7 8 7 12a7 7 0 0 1-14 0q0-4 7-12z' },
+  leaf: { name: '葉っぱ', d: 'M5 19Q4 5 20 4q0 16-15 15z M5 19l9-9' },
+  moon: { name: '月', d: 'M14 3a9 9 0 1 0 7 13 8 8 0 0 1-7-13z' },
+};
