@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   daysSince, sinceLabel, sinceLevel, todosForDay,
-  collectLearnings, pickPastLearning, shouldRemindBackup, firstRecordDate, dayLines, marksByDate, countByKind, hiddenRecordKinds, monthRecordCount, plantStage, plantMessage,
+  collectLearnings, pickPastLearning, shouldRemindBackup, firstRecordDate, dayLines, marksByDate, countByKind, hiddenRecordKinds, countInMonth, growthStage, growthMessage,
   levelByLimits, freeSlot, checkItemInput,
 } from '../js/rules.js';
 import { addDays } from '../js/date.js';
@@ -244,20 +244,20 @@ test('隠した読書と運動は、週の画面の行に出さない。ひと�
   assert.deepEqual(dayLines(data, '2026-12-28'), [{ label: '学び', text: 'ひとこと' }]);
 });
 
-test('今月の記録は、読書・運動・自分の項目を数える', () => {
-  const data = {
-    readings: [{ date: '2026-12-01' }, { date: '2026-11-30' }],
-    workouts: [{ date: '2026-12-31' }],
-    customRecords: [{ date: '2026-12-15' }],
-  };
-  assert.equal(monthRecordCount(data, '2026-12'), 3);
-  assert.equal(monthRecordCount(data, '2027-01'), 0);
+test('今月の記録の数を、項目ごとに数える', () => {
+  const records = [{ date: '2026-12-01' }, { date: '2026-12-31' }, { date: '2026-11-30' }];
+  assert.equal(countInMonth(records, '2026-12'), 2);
+  assert.equal(countInMonth(records, '2027-01'), 0);
 });
 
-test('植物は 0・1・5・10・20回で育つ', () => {
-  const stages = [0, 1, 4, 5, 9, 10, 19, 20, 50].map((count) => plantStage(count).stage);
+test('絵は 0・1・3・5・10回で育つ', () => {
+  const stages = [0, 1, 2, 3, 4, 5, 9, 10, 50].map(growthStage);
   assert.deepEqual(stages, [0, 1, 1, 2, 2, 3, 3, 4, 4]);
-  assert.equal(plantMessage(7), '今月 7回・あと3回でつぼみ');
-  assert.equal(plantMessage(0), '今月 0回・あと1回で芽');
-  assert.equal(plantMessage(20), '今月 20回・花が咲きました');
+});
+
+test('絵の下の言葉は、次の段階まであと何回かを出す', () => {
+  assert.equal(growthMessage('animal', 0), '今月 0回・あと1回でおきる');
+  assert.equal(growthMessage('animal', 4), '今月 4回・あと1回でリボン');
+  assert.equal(growthMessage('flower', 4), '今月 4回・あと1回でつぼみ');
+  assert.equal(growthMessage('flower', 10), '今月 10回・花が咲きました');
 });

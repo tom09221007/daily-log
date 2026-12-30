@@ -17,6 +17,7 @@
   --green: #2f6f45;
   --yellow: #8a530b;
   --red: #b23a28;
+  --animal: #37434d; /* 育つ絵の色 */
   --sat: #1668b0; /* 土曜と日曜の文字 */
   --sun: #b23a28;
   --sat-bg: #e2eefb; /* 土曜と日曜の枠の中 */
@@ -46,6 +47,7 @@
   --green: #9fd3a5;
   --yellow: #eccb72;
   --red: #f09a86;
+  --animal: #e9e7dc;
   --sat: #8cc8ff;
   --sun: #f09a86;
   --sat-bg: #273a58;
@@ -468,38 +470,55 @@ input::placeholder { color: var(--sub); }
 
 /* ---------- 育つ絵 ---------- */
 
-.plant { text-align: center; padding-bottom: 8px; }
-.plant p { margin: 0; }
-.plant svg {
-  width: 130px;
-  height: 108px;
-  fill: none;
-  stroke: var(--green);
-  stroke-width: 2.4;
+.pet-parts { position: absolute; width: 0; height: 0; }
+
+.since-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+.since-row .since { flex: 1; min-width: 0; }
+.growth { margin: 0 0 8px; text-align: right; }
+
+/* ぬりつぶし。重なる部分は、背景の色の細い線で分ける */
+.pet {
+  width: 104px;
+  height: 94px;
+  flex: none;
+  overflow: visible;
+  fill: var(--animal);
+  stroke: var(--bg);
+  stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.plant .leaf { fill: var(--green); fill-opacity: 0.25; }
-.plant .bloom { stroke: var(--sun); fill: var(--reading); }
-.plant .center { stroke: var(--yellow); fill: var(--marker); }
-.plant .soil { stroke: var(--ink); }
+.pet-line { fill: none; stroke: var(--animal); stroke-width: 4.5; }
+.pet-line.thin { stroke-width: 2.4; }
+.pet-closed { fill: none; stroke: var(--bg); stroke-width: 2.4; }
+.pet-eye { fill: var(--bg); stroke: none; }
+.pet-ribbon { fill: var(--sun); }
+.pet-crown { fill: var(--marker); stroke: var(--green); stroke-width: 2.4; }
 
-/* 段階に合わせて、描いてある部分を出す。0は土だけ */
-.plant [class*="from-"], .plant .only-3 { display: none; }
-.plant:not([data-stage="0"]) .from-1 { display: inline; }
-.plant[data-stage="2"] .from-2, .plant[data-stage="3"] .from-2, .plant[data-stage="4"] .from-2 { display: inline; }
-.plant[data-stage="3"] .from-3, .plant[data-stage="4"] .from-3 { display: inline; }
-.plant[data-stage="3"] .only-3 { display: inline; }
-.plant[data-stage="4"] .from-4 { display: inline; }
+/* 段階：0は眠っている、1は起きた（小さい）、2で大きく、3でリボン、4で花かんむり */
+.pet-awake, .pet-ribbon, .pet-crown { display: none; }
+.pet:not([data-stage="0"]) .pet-awake { display: inline; }
+.pet:not([data-stage="0"]) .pet-sleep { display: none; }
+.pet[data-pet="animal"][data-stage="1"] .pet-size { transform: scale(0.7); }
+.pet[data-stage="3"] .pet-ribbon, .pet[data-stage="4"] .pet-ribbon { display: inline; }
+.pet[data-stage="4"] .pet-crown { display: inline; }
+
+/* 花：0は土だけ */
+.pet .from-1, .pet .from-2, .pet .from-4, .pet .only-3 { display: none; }
+.pet:not([data-stage="0"]) .from-1 { display: inline; }
+.pet[data-stage="2"] .from-2, .pet[data-stage="3"] .from-2, .pet[data-stage="4"] .from-2 { display: inline; }
+.pet[data-stage="3"] .only-3 { display: inline; }
+.pet[data-stage="4"] .from-4 { display: inline; }
 
 /* ふだんはゆっくり揺れて、記録が増えた瞬間はぴょこんと伸びる */
-.plant-sway, .plant-body { transform-origin: 60px 93px; }
-.plant-sway { animation: sway 3.2s ease-in-out infinite; }
-.plant.pop .plant-body { animation: pop 0.6s ease-out; }
+.pet-size, .pet-sleep { transform-origin: 60px 102px; transform-box: view-box; }
+.pet .pet-awake { transform-origin: 60px 102px; animation: breathe 3s ease-in-out infinite; }
+.pet-sleep { animation: breathe 4s ease-in-out infinite; }
+.pet.pop { animation: pop 0.6s ease-out; transform-origin: 50% 100%; }
 
-@keyframes sway {
-  0%, 100% { transform: rotate(-3deg); }
-  50% { transform: rotate(3deg); }
+@keyframes breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.02, 0.96); }
 }
 @keyframes pop {
   0%, 100% { transform: scale(1); }
@@ -509,5 +528,5 @@ input::placeholder { color: var(--sub); }
 
 /* スマホで「動きを減らす」にしているときは止める */
 @media (prefers-reduced-motion: reduce) {
-  .plant-sway, .plant.pop .plant-body { animation: none; }
+  .pet, .pet-awake, .pet-sleep, .pet.pop, .pet .pet-awake { animation: none; }
 }

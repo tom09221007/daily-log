@@ -2,7 +2,6 @@
 
 import { loadAll } from './db.js';
 import { todayString, monthOf } from './date.js';
-import { renderPlant } from './view-plant.js';
 import { shouldShowGuide, markGuideSeen } from './view-guide.js';
 import { getTheme, applyTheme } from './theme.js';
 import { initDayView, renderDayView, resetDayInputs } from './view-day.js';
@@ -32,7 +31,6 @@ async function refresh() {
   try {
     const data = await loadAll();
     renderDayView(data, state);
-    renderPlant(data, state);
     renderWeekView(data, state);
     renderMonthView(data, state);
     renderSettingsView(data, state);

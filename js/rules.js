@@ -4,7 +4,7 @@
 import { diffDays } from './date.js';
 import {
   SINCE_LIMITS, BACKUP_REMIND_DAYS, PAST_LEARNING_MIN_DAYS,
-  MAX_CUSTOM_ITEMS, MAX_NAME_LENGTH, PLANT_STAGES,
+  MAX_CUSTOM_ITEMS, MAX_NAME_LENGTH, GROWTH_STEPS, GROWTH_WORDS,
 } from './config.js';
 
 // 最後に記録した日から今日まで何日か。記録がなければ null
@@ -148,23 +148,26 @@ export function hiddenRecordKinds(data) {
   return hidden;
 }
 
-// 育つ絵のための、今月の記録の数。隠した記録も数える（育った絵が急に戻らないように）
-export function monthRecordCount(data, month) {
-  const records = [...data.readings, ...data.workouts, ...data.customRecords];
+// 育つ絵のための、その項目の今月の記録の数
+export function countInMonth(records, month) {
   return records.filter((record) => record.date.startsWith(month)).length;
 }
 
-export function plantStage(count) {
+export function growthStage(count) {
   let stage = 0;
-  PLANT_STAGES.forEach((step, index) => {
-    if (count >= step.min) stage = index;
+  GROWTH_STEPS.forEach((min, index) => {
+    if (count >= min) stage = index;
   });
-  return { stage, next: PLANT_STAGES[stage + 1] ?? null };
+  return stage;
 }
 
-export function plantMessage(count) {
-  const { next } = plantStage(count);
-  const tail = next ? `あと${next.min - count}回で${next.name}` : '花が咲きました';
+// kind は 'animal' か 'flower'
+export function growthMessage(kind, count) {
+  const words = GROWTH_WORDS[kind];
+  const next = growthStage(count) + 1;
+  const tail = next < GROWTH_STEPS.length
+    ? `あと${GROWTH_STEPS[next] - count}回で${words.next[next]}`
+    : words.done;
   return `今月 ${count}回・${tail}`;
 }
 

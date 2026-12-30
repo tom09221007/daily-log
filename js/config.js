@@ -41,11 +41,11 @@ export const ITEM_ICONS = {
 };
 
 // ---------- 育つ絵 ----------
-// 今月の記録がこの回数になると、絵が次の段階に育つ
-export const PLANT_STAGES = [
-  { min: 0, name: '土' },
-  { min: 1, name: '芽' },
-  { min: 5, name: '葉' },
-  { min: 10, name: 'つぼみ' },
-  { min: 20, name: '花' },
-];
+// 項目ごとの今月の記録がこの回数になると、絵が次の段階に育つ
+export const GROWTH_STEPS = [0, 1, 3, 5, 10];
+
+// 「あと〇回で△△」の呼び方と、いちばん育ったときの言葉
+export const GROWTH_WORDS = {
+  animal: { next: ['', 'おきる', '大きくなる', 'リボン', '花かんむり'], done: '花かんむりです' },
+  flower: { next: ['', '芽', '葉', 'つぼみ', '花'], done: '花が咲きました' },
+};

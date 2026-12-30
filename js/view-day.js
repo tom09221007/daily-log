@@ -8,6 +8,7 @@ import {
   daysSince, sinceLabel, sinceLevel, levelByLimits, todosForDay,
   collectLearnings, pickPastLearning, shouldRemindBackup, firstRecordDate, hiddenRecordKinds,
 } from './rules.js';
+import { renderPet } from './view-pet.js';
 import { ITEM_COLORS, ITEM_ICONS, MAX_CUSTOM_ITEMS } from './config.js';
 
 const $ = (id) => document.getElementById(id);
@@ -216,6 +217,8 @@ function renderRecord(config, data, selectedDate, today) {
   const since = $(`${config.kind}-since`);
   since.className = `since ${level}`;
   since.textContent = [sinceLabel(days), LEVEL_WORDS[level]].filter(Boolean).join('・');
+
+  renderPet(config.kind, config.recordsOf(data), today);
 
   const record = config.recordsOf(data).find((item) => item.date === selectedDate);
   const toggle = $(`${config.kind}-toggle`);
