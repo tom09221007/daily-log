@@ -69,11 +69,11 @@ test('読書のひとことも学びとして集める（空のひとことは�
   ]);
 });
 
-test('過去の学びは7日以上前からだけ選ぶ', () => {
-  const six = { id: 'x', date: addDays(today, -6) };
-  const seven = { id: 'y', date: addDays(today, -7) };
-  assert.deepEqual(pickPastLearnings([six], today), []);
-  assert.deepEqual(pickPastLearnings([six, seven], today), [seven]);
+test('過去の学びは前の日までから選ぶ。今日の分は出さない', () => {
+  const same = { id: 'x', date: today };
+  const before = { id: 'y', date: addDays(today, -1) };
+  assert.deepEqual(pickPastLearnings([same], today), []);
+  assert.deepEqual(pickPastLearnings([same, before], today), [before]);
 });
 
 test('過去の学びは同じ日なら並び順が違っても同じ、日が変われば入れ替わる', () => {

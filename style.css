@@ -826,7 +826,8 @@ body { overflow-x: clip; } /* 画面がすべる間に、横スクロールが�
 
 /* ---------- 過去の学び ---------- */
 
-/* 見出しは枠の外、学びは枠の中に並べる */
+/* 見出しは枠の外、学びは枠の中に並べる。見出しまで枠にすると中身と同じに見えるので、文字だけにする */
+#day-view #past-learning h3 { padding: 0; border: 0; background: none; margin: 10px 0 6px; }
 #past-learning { margin: 4px 0; }
 .past-box { padding: 2px 14px 0; border-left: 5px solid var(--accent); border-radius: 4px; background: color-mix(in srgb, var(--accent) 10%, var(--bg)); }
 #past-list li { padding: 8px 0; border-bottom: 1.5px dashed var(--line); }

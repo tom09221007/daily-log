@@ -405,7 +405,7 @@ function renderLearnings(data, selectedDate, today) {
   $('past-learning').hidden = past.length === 0;
   // 使い始めは過去の学びがないので、ここに何が出るかを知らせる
   $('past-empty').hidden = past.length > 0;
-  // 過去の学びの枠がないとき（使い始めの1週間など）は、学びの欄から一覧を開く
+  // 過去の学びの枠がないとき（使い始めの日など）は、学びの欄から一覧を開く
   $('learning-open-list').hidden = past.length > 0 || all.length === 0;
   if (past.length === 0) return;
 
