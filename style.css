@@ -422,7 +422,7 @@ input::placeholder { color: var(--sub); }
   cursor: pointer;
 }
 
-.week-card.today { border-width: 2.5px; }
+.week-card.today { border-width: 4px; }
 .week-card:disabled { opacity: 0.35; border-style: dashed; cursor: default; }
 
 .week-head {

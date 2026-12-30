@@ -118,7 +118,7 @@ export function renderWeekView(data, { week, today }) {
     const dayMarks = isTable ? [] : slots.filter((mark) => mark && kindsOf(date).includes(mark.kind));
     const card = dayCard(date, dayMarks, lines, today, app.openDay);
     if (!isTable && date <= today && dayMarks.length === 0) {
-      card.append(span('week-line empty', '記録なし'));
+      card.append(span('week-line empty', '記録がありません'));
     }
     cards.push(card);
   }
