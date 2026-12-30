@@ -65,7 +65,7 @@ for (let slot = 1; slot <= MAX_CUSTOM_ITEMS; slot++) {
 let app; // app.js から受け取る道具（日付の確認、保存の実行など）
 let editingId = null; // いま直している学びの id
 let editingText = '';
-let newSource = ''; // これから書く学びの出どころ。'' は「なし」
+let newSource = ''; // これから書く学びの出どころ。'' は「その他」
 let selectedTab = 'reading'; // 開いている項目のタブ。日を移っても変えない
 let pastIndex = 0; // 「過去の学び」の何件目を出しているか
 
@@ -310,12 +310,12 @@ function learningText(data, item) {
 function renderSources(data) {
   const hidden = hiddenRecordKinds(data);
   const choices = [
-    { id: '', name: 'なし' },
+    { id: '', name: 'その他' },
     { id: 'reading', name: '読書' },
     { id: 'workout', name: '運動' },
     ...[...data.customItems].sort((a, b) => a.slot - b.slot),
   ].filter((choice) => !hidden.has(choice.id));
-  // 選んでいた項目を隠したり消したりしたら、「なし」に戻す
+  // 選んでいた項目を隠したり消したりしたら、「その他」に戻す
   if (!choices.some((choice) => choice.id === newSource)) newSource = '';
 
   $('learning-sources').replaceChildren(...choices.map((choice) => {
