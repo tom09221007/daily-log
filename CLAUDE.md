@@ -118,6 +118,7 @@
 ### 学び
 
 - 1行で書く。1日に何件でも書ける。後から直したり消したりできる。
+- 学びを書くとき、何からの学びかを選べる（なし・読書・運動・追加した項目。最初は「なし」で、日を移ると戻る）。文の下に札で出し、読書はその日の本のタイトルも出す。「過去の学び」にも出す。
 - 読書の「ひとこと」も学びとして表示する。データは複製せず、表示するときに読書の記録から取り出す。
 - 「過去の学び」は、7日以上前のものから1日1件を選ぶ。同じ日の間は同じものを出す。該当がなければ何も出さない。
 
@@ -154,7 +155,7 @@
 | todos | id、text（内容）、createdDate（追加した日）、completedDate（完了した日。未完了はnull） |
 | readings | id、date、title（任意）、comment（任意） |
 | workouts | id、date、bodyPart（任意。画面では「内容」）、minutes（任意） |
-| learnings | id、date、text |
+| learnings | id、date、text、source（任意。'reading'、'workout'、追加した項目のid） |
 | settings | lastBackupDate（最後にバックアップした日）、hideReading、hideWorkout（隠すかどうか）、petReading、petWorkout、petCustom1、petCustom2（選んだ絵。任意） |
 | customItems | id、slot（1か2）、name、color、icon、greenDays、yellowDays |
 | customRecords | id、itemId、date、text（任意。画面では「内容」） |

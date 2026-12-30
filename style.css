@@ -357,6 +357,14 @@ input::placeholder { color: var(--sub); }
   white-space: nowrap;
 }
 
+.tag.from { display: block; white-space: normal; }
+
+/* 学びの出どころを選ぶボタン。項目の名前が長いときは折り返す */
+.sources { flex-wrap: wrap; margin-bottom: 8px; }
+.sources .button { flex: 0 1 auto; }
+.sources .button[aria-pressed="true"]::before { content: none; }
+.sources .button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+
 .past p { margin: 0; }
 
 .sub,

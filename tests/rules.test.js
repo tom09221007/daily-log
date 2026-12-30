@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   daysSince, sinceLabel, sinceSaying, sinceLevel, todosForDay,
-  collectLearnings, pickPastLearning, shouldRemindBackup, firstRecordDate, dayLines, marksByDate, countByKind, hiddenRecordKinds, countInMonth, growthStage, growthMessage,
+  collectLearnings, learningFrom, pickPastLearning, shouldRemindBackup, firstRecordDate, dayLines, marksByDate, countByKind, hiddenRecordKinds, countInMonth, growthStage, growthMessage,
   levelByLimits, freeSlot, checkItemInput,
 } from '../js/rules.js';
 import { addDays } from '../js/date.js';
@@ -64,8 +64,8 @@ test('読書のひとことも学びとして集める（空のひとことは�
     { id: 'r2', date: '2027-01-01', comment: '' },
   ];
   assert.deepEqual(collectLearnings(learnings, readings), [
-    { id: 'l1', date: today, text: '学び', fromReading: false },
-    { id: 'r1', date: today, text: 'ひとこと', fromReading: true },
+    { id: 'l1', date: today, text: '学び', fromReading: false, source: '' },
+    { id: 'r1', date: today, text: 'ひとこと', fromReading: true, source: 'reading' },
   ]);
 });
 
@@ -268,4 +268,19 @@ test('動物のひとことは、状態で変わる。記録がなければ何�
   assert.equal(sinceSaying('yellow'), 'そろそろどう？');
   assert.equal(sinceSaying('red'), '待ってたよ');
   assert.equal(sinceSaying('none'), '');
+});
+
+test('学びの出どころの札', () => {
+  const data = {
+    readings: [{ date: '2026-12-01', title: '本の名前' }, { date: '2026-12-02', title: '' }],
+    customItems: [{ id: 'c', name: '英語' }],
+  };
+  const from = (source, date = '2026-12-01') => learningFrom(data, { source, date });
+  assert.equal(from('reading'), '読書『本の名前』');
+  assert.equal(from('reading', '2026-12-02'), '読書'); // タイトルがない日
+  assert.equal(from('workout'), '運動');
+  assert.equal(from('c'), '英語');
+  assert.equal(from(''), '');
+  assert.equal(from(undefined), ''); // 前からある学び
+  assert.equal(from('消した項目のid'), '');
 });

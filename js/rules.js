@@ -106,14 +106,26 @@ export function todosForDay(todos, selectedDate, today) {
 // 保存データは複製せず、表示のたびに作る。
 export function collectLearnings(learnings, readings) {
   const fromLearnings = learnings.map((item) => ({
-    id: item.id, date: item.date, text: item.text, fromReading: false,
+    id: item.id, date: item.date, text: item.text, fromReading: false, source: item.source ?? '',
   }));
   const fromReadings = readings
     .filter((item) => item.comment)
     .map((item) => ({
-      id: item.id, date: item.date, text: item.comment, fromReading: true,
+      id: item.id, date: item.date, text: item.comment, fromReading: true, source: 'reading',
     }));
   return [...fromLearnings, ...fromReadings];
+}
+
+// 何からの学びかを示す札の文字。出どころがなければ空
+export function learningFrom(data, { source, date }) {
+  if (source === 'reading') {
+    // その日の読書に本のタイトルがあれば一緒に出す
+    const title = data.readings.find((item) => item.date === date)?.title;
+    return title ? `読書『${title}』` : '読書';
+  }
+  if (source === 'workout') return '運動';
+  // 追加した項目は id で覚える。消した項目なら、札は出さない
+  return data.customItems.find((item) => item.id === source)?.name ?? '';
 }
 
 // 文字から決まった数を作る（FNV-1a という方法）。

@@ -5,7 +5,7 @@
 import { loadAll, save, remove } from './db.js';
 import { addDays, formatDate } from './date.js';
 import {
-  daysSince, sinceLabel, sinceSaying, sinceLevel, levelByLimits, todosForDay,
+  daysSince, sinceLabel, sinceSaying, sinceLevel, levelByLimits, todosForDay, learningFrom,
   collectLearnings, pickPastLearning, shouldRemindBackup, firstRecordDate, hiddenRecordKinds, petOf, linksFor,
 } from './rules.js';
 import { renderPet } from './view-pet.js';
@@ -65,6 +65,7 @@ for (let slot = 1; slot <= MAX_CUSTOM_ITEMS; slot++) {
 let app; // app.js から受け取る道具（日付の確認、保存の実行など）
 let editingId = null; // いま直している学びの id
 let editingText = '';
+let newSource = ''; // これから書く学びの出どころ。'' は「なし」
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -160,7 +161,7 @@ export function initDayView(tools) {
   setUpAddForm('todo-form', 'todo-input', 'todos', (text, date) => (
     { text, createdDate: date, completedDate: null }
   ));
-  setUpAddForm('learning-form', 'learning-input', 'learnings', (text, date) => ({ text, date }));
+  setUpAddForm('learning-form', 'learning-input', 'learnings', (text, date) => ({ text, date, source: newSource }));
 
   for (const config of RECORDS) {
     $(`${config.kind}-toggle`).addEventListener('click', () => toggleRecord(config));
@@ -174,6 +175,7 @@ export function initDayView(tools) {
 // 画面を移るときに、書きかけや編集中の状態を片付ける
 export function resetDayInputs() {
   editingId = null;
+  newSource = '';
   $('todo-input').value = '';
   $('learning-input').value = '';
 }
@@ -286,12 +288,41 @@ function renderRecord(config, data, selectedDate, today) {
   }
 }
 
-function learningRow(item) {
+function learningText(data, item) {
+  const text = element('span', 'text', item.text);
+  const from = learningFrom(data, item);
+  if (from) text.append(element('span', 'tag from', from));
+  return text;
+}
+
+// 学びを書くときに、何からの学びかを選ぶボタン
+function renderSources(data) {
+  const hidden = hiddenRecordKinds(data);
+  const choices = [
+    { id: '', name: 'なし' },
+    { id: 'reading', name: '読書' },
+    { id: 'workout', name: '運動' },
+    ...[...data.customItems].sort((a, b) => a.slot - b.slot),
+  ].filter((choice) => !hidden.has(choice.id));
+  // 選んでいた項目を隠したり消したりしたら、「なし」に戻す
+  if (!choices.some((choice) => choice.id === newSource)) newSource = '';
+
+  $('learning-sources').replaceChildren(...choices.map((choice) => {
+    const node = button(choice.name, () => {
+      newSource = choice.id;
+      app.refresh();
+    });
+    node.setAttribute('aria-pressed', String(choice.id === newSource));
+    return node;
+  }));
+}
+
+function learningRow(data, item) {
   const row = element('li', 'row');
 
   if (item.fromReading) {
     // 読書のひとことは、読書の欄で直す
-    row.append(element('span', 'tag', '読書'), element('span', 'text', item.text));
+    row.append(learningText(data, item));
     return row;
   }
 
@@ -315,7 +346,8 @@ function learningRow(item) {
       const text = editingText.trim();
       if (!text) return;
       app.run(async () => {
-        await save('learnings', { id: item.id, date: item.date, text });
+        // 出どころは、直しても残す
+        await save('learnings', { id: item.id, date: item.date, text, source: item.source });
         editingId = null;
       });
     });
@@ -331,7 +363,7 @@ function learningRow(item) {
   }, 'button quiet');
   setIcon(edit, 'pencil', '直す');
   const deleteButton = setIcon(button('', () => removeWithUndo('learnings', item), 'button quiet'), 'trash', '削除');
-  row.append(element('span', 'text', item.text), edit, deleteButton);
+  row.append(learningText(data, item), edit, deleteButton);
   return row;
 }
 
@@ -339,14 +371,16 @@ function renderLearnings(data, selectedDate, today) {
   const all = collectLearnings(data.learnings, data.readings);
 
   const ofDay = all.filter((item) => item.date === selectedDate);
-  $('learning-list').replaceChildren(...ofDay.map(learningRow));
+  $('learning-list').replaceChildren(...ofDay.map((item) => learningRow(data, item)));
   $('learning-empty').hidden = ofDay.length > 0;
+
+  renderSources(data);
 
   const past = pickPastLearning(all, today);
   $('past-learning').hidden = !past;
   if (past) {
     $('past-learning-text').textContent = past.text;
-    $('past-learning-date').textContent = formatDate(past.date);
+    $('past-learning-date').textContent = [formatDate(past.date), learningFrom(data, past)].filter(Boolean).join('・');
   }
 }
 
