@@ -17,6 +17,14 @@ function span(className, text = '') {
   return element;
 }
 
+// 1行分の箱。div は見た目の指定（style.css）が読めなくても改行される
+function block(className, text = '') {
+  const element = document.createElement('div');
+  element.className = className;
+  element.textContent = text;
+  return element;
+}
+
 // 日付を押すと「日」へ移るボタン。未来の日は押せない
 function dayButton(className, date, today, onSelect) {
   const button = document.createElement('button');
@@ -43,9 +51,9 @@ function dayCard(date, marks, lines, today, onSelect) {
     icon.setAttribute('aria-label', mark.name);
     icons.append(icon);
   }
-  const head = span('week-head');
+  const head = block('week-head');
   head.append(span('', heading(date, today)), icons);
-  card.append(head, ...lines.map((line) => span('week-line', `${line.label}：${line.text}`)));
+  card.append(head, ...lines.map((line) => block('week-line', `${line.label}：${line.text}`)));
   return card;
 }
 
@@ -118,7 +126,7 @@ export function renderWeekView(data, { week, today }) {
     const dayMarks = isTable ? [] : slots.filter((mark) => mark && kindsOf(date).includes(mark.kind));
     const card = dayCard(date, dayMarks, lines, today, app.openDay);
     if (!isTable && date <= today && dayMarks.length === 0) {
-      card.append(span('week-line empty', '記録がありません'));
+      card.append(block('week-line empty', '記録がありません'));
     }
     cards.push(card);
   }
