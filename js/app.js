@@ -93,8 +93,11 @@ function showCurrentScreen() {
   $('month-view').hidden = covered || paged || view !== 'month';
   $('list-view').hidden = covered || !listOpen;
   $('book-view').hidden = covered || !bookOpen;
-  $('settings-view').hidden = !settingsOpen;
+  // 設定から説明を開いたときは、閉じると設定に戻れるように settingsOpen を残す
+  $('settings-view').hidden = !settingsOpen || guideOpen;
   $('guide-view').hidden = !guideOpen;
+  $('guide-head').hidden = !settingsOpen;
+  $('close-guide').hidden = settingsOpen;
   $('tabs').hidden = covered;
   $('open-settings').hidden = covered;
   $('open-book').hidden = covered;
@@ -122,7 +125,6 @@ function showBook(visible) {
 
 function showGuide(visible) {
   state.guideOpen = visible;
-  state.settingsOpen = false;
   if (!visible) markGuideSeen();
   showCurrentScreen();
 }
@@ -218,6 +220,7 @@ $('close-list').addEventListener('click', () => showList(false));
 $('close-book').addEventListener('click', () => showBook(false));
 $('open-guide').addEventListener('click', () => showGuide(true));
 $('close-guide').addEventListener('click', () => showGuide(false));
+$('back-guide').addEventListener('click', () => showGuide(false));
 
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') checkDateChange();

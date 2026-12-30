@@ -47,6 +47,11 @@
   <p id="error" class="error" role="alert" hidden></p>
 
   <main id="guide-view" hidden>
+    <!-- 設定から開いたときだけ出す -->
+    <div id="guide-head" class="list-head" hidden>
+      <h2>使い方</h2>
+      <button type="button" id="back-guide" class="button close" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
     <section class="card">
       <p class="pitch">今日を、<br>ひとつ積み上げる。</p>
       <p>続けたいことを、習慣にしてみませんか？<br>まずは読書と運動から。自分の目標も追加できます。</p>
@@ -69,7 +74,7 @@
       <p>記録は、このスマホの中だけに保存されます。外には送られません。</p>
       <p>ブラウザのデータを消したり機種を変えたりすると消えるので、ときどき「設定」からファイルに書き出してください。</p>
     </section>
-    <button type="button" id="close-guide" class="button primary wide">はじめる</button>
+    <button type="button" id="close-guide" class="button start" aria-label="はじめる">はじ<br>める</button>
   </main>
 
   <main id="day-view">
@@ -341,8 +346,7 @@
     </section>
 
     <section class="card">
-      <h3>使い方</h3>
-      <button type="button" id="open-guide" class="button">最初の説明を見る</button>
+      <button type="button" id="open-guide" class="button memo">はじめての方へ：このアプリでできること</button>
     </section>
 
     <p id="settings-message" class="notice" role="status" hidden></p>
