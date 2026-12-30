@@ -297,8 +297,60 @@ function deleteItem(item) {
   });
 }
 
+// 名前を直している項目と、打ちかけの名前。画面を描き直しても消えないように覚えておく
+let editingItemId = null;
+let editingName = '';
+
+// 名前を直す欄。id は変えないので、記録とリンクはそのまま残る
+function renameRow(item) {
+  const form = document.createElement('form');
+  form.className = 'add-form';
+
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.value = editingName;
+  input.maxLength = MAX_NAME_LENGTH;
+  input.setAttribute('aria-label', '項目の名前を直す');
+  input.addEventListener('input', () => { editingName = input.value; });
+
+  const submit = document.createElement('button');
+  submit.type = 'submit';
+  submit.className = 'button primary';
+  submit.textContent = '保存';
+
+  const cancel = document.createElement('button');
+  cancel.type = 'button';
+  cancel.className = 'button';
+  cancel.textContent = 'やめる';
+  cancel.addEventListener('click', () => {
+    editingItemId = null;
+    showItemError('');
+    app.refresh();
+  });
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const renamed = { ...item, name: editingName.trim() };
+    const problem = checkItemInput(renamed);
+    showItemError(problem);
+    if (problem) return;
+    app.run(async () => {
+      await save('customItems', renamed);
+      editingItemId = null;
+    });
+  });
+
+  form.append(input, submit, cancel);
+  const row = document.createElement('li');
+  row.className = 'row';
+  row.append(form);
+  return row;
+}
+
 function renderItems(items) {
   const rows = sortBySlot(items).map((item) => {
+    if (item.id === editingItemId) return renameRow(item);
+
     const row = document.createElement('li');
     row.className = 'row';
 
@@ -317,7 +369,18 @@ function renderItems(items) {
     setIcon(deleteButton, 'trash', '削除');
     deleteButton.addEventListener('click', () => deleteItem(item));
 
-    row.append(mark, name, deleteButton);
+    const editButton = document.createElement('button');
+    editButton.type = 'button';
+    editButton.className = 'button quiet';
+    setIcon(editButton, 'pencil', '名前を直す');
+    editButton.addEventListener('click', () => {
+      editingItemId = item.id;
+      editingName = item.name;
+      showItemError('');
+      app.refresh();
+    });
+
+    row.append(mark, name, editButton, deleteButton);
     return row;
   });
   $('item-list').replaceChildren(...rows);
@@ -357,6 +420,8 @@ export function initSettingsView(tools) {
 }
 
 export function clearSettingsMessage() {
+  editingItemId = null;
+  showItemError('');
   showMessage('');
 }
 

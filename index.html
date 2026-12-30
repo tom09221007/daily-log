@@ -226,6 +226,7 @@
     <section class="card">
       <h3>自分の項目</h3>
       <ul id="item-list" class="list"></ul>
+      <p id="item-error" class="error" role="alert" hidden></p>
       <p id="item-full" class="empty">追加できるのは2つまでです。</p>
       <form id="item-form" class="item-form">
         <label>名前
@@ -239,7 +240,6 @@
         <label>黄にする日数（この日数まで。超えると赤）
           <input type="number" id="item-yellow" min="0" inputmode="numeric" value="6">
         </label>
-        <p id="item-error" class="error" role="alert" hidden></p>
         <button type="submit" class="button primary">項目を追加</button>
       </form>
     </section>
