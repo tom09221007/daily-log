@@ -704,7 +704,7 @@ input::placeholder { color: var(--sub); }
   animation: splash-out 0.3s 1.2s forwards;
 }
 .splash p { margin: 0; }
-#splash-name { width: fit-content; font-size: 2.6rem; background: linear-gradient(transparent 58%, var(--marker) 58% 92%, transparent 92%); }
+#splash-name { width: fit-content; font-size: min(2.6rem, 8vw); white-space: nowrap; background: linear-gradient(transparent 58%, var(--marker) 58% 92%, transparent 92%); }
 @keyframes splash-out { to { opacity: 0; visibility: hidden; } }
 
 /* ---------- はんこを押す動き ---------- */
