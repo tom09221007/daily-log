@@ -301,7 +301,7 @@ input::placeholder { color: var(--sub); }
   width: 100%;
 }
 
-.add-form input { flex: 1 1 160px; width: auto; }
+.add-form input { flex: 1 1 100px; min-width: 0; width: auto; } /* 狭いスマホでも ✓ と × が2段にならない幅 */
 
 .list { list-style: none; margin: 0 0 8px; padding: 0; }
 
