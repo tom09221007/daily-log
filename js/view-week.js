@@ -30,6 +30,8 @@ function dayButton(className, date, today, onSelect) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = date === today ? `${className} today` : className;
+  const weekend = weekendOf(date);
+  if (weekend) button.classList.add(`tint-${weekend}`);
   button.disabled = date > today;
   button.addEventListener('click', () => onSelect(date));
   return button;

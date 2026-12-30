@@ -19,6 +19,8 @@
   --red: #b23a28;
   --sat: #1668b0; /* 土曜と日曜の文字 */
   --sun: #b23a28;
+  --sat-bg: #e2eefb; /* 土曜と日曜の枠の中 */
+  --sun-bg: #fbe6e2;
   /* カレンダーの印の下地。白い絵が見える濃さ。暗い画面でも同じ色 */
   --mark-reading: #b4443a;
   --mark-workout: #1f6f91;
@@ -46,6 +48,8 @@
   --red: #f09a86;
   --sat: #8cc8ff;
   --sun: #f09a86;
+  --sat-bg: #273a58;
+  --sun-bg: #46303a;
 }
 
 * { box-sizing: border-box; }
@@ -449,3 +453,6 @@ input::placeholder { color: var(--sub); }
 /* 土日の色。曜日の文字もあるので、色が分からなくても区別できる */
 .sat { color: var(--sat); }
 .sun { color: var(--sun); }
+
+.day.tint-sat, .week-card.tint-sat { background: var(--sat-bg); }
+.day.tint-sun, .week-card.tint-sun { background: var(--sun-bg); }

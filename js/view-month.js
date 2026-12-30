@@ -1,6 +1,6 @@
 // 「月」画面の表示と操作。カレンダーに記録の印だけを出す。
 
-import { monthDays, monthOf, addMonths, formatMonth, formatDate } from './date.js';
+import { monthDays, monthOf, addMonths, formatMonth, formatDate, weekendOf } from './date.js';
 import { marksByDate, countByKind } from './rules.js';
 import { markElement, markSlots } from './marks.js';
 
@@ -13,6 +13,8 @@ function dayCell(date, kinds, slots, today, onSelect) {
   const cell = document.createElement('button');
   cell.type = 'button';
   cell.className = date === today ? 'day today' : 'day';
+  const weekend = weekendOf(date);
+  if (weekend) cell.classList.add(`tint-${weekend}`);
   // 未来の日には記録できないので、押せないようにする
   cell.disabled = date > today;
   cell.addEventListener('click', () => onSelect(date));
