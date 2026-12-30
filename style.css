@@ -352,8 +352,12 @@ input::placeholder { color: var(--sub); }
 /* 学びの出どころを選ぶボタン。項目の名前が長いときは折り返す */
 .sources { flex-wrap: wrap; margin-bottom: 8px; }
 .sources .button { flex: 0 1 auto; }
-.sources .button[aria-pressed="true"]::before { content: none; }
-.sources .button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+/* 見た目は小さく、押せる大きさは48pxのまま。内側に描いた枠（::before）だけを小さくする */
+.sources .button { position: relative; isolation: isolate; border: 0; padding: 0 10px; font-size: 0.8rem; }
+.sources .button::before,
+.sources .button[aria-pressed="true"]::before { content: ""; position: absolute; inset: 8px 0; z-index: -1; border: 1.5px solid var(--ink); border-radius: 8px; }
+.sources .button[aria-pressed="true"] { border: 0; color: var(--bg); }
+.sources .button[aria-pressed="true"]::before { background: var(--ink); }
 
 #todo-form .button { border-color: transparent; }
 .learning .button { border-radius: 10px; } /* 四隅が同じ角丸 */
