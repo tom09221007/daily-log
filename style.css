@@ -17,6 +17,11 @@
   --green: #2f6f45;
   --yellow: #8a530b;
   --red: #b23a28;
+  /* カレンダーの印の下地。白い絵が見える濃さ。暗い画面でも同じ色 */
+  --mark-reading: #b4443a;
+  --mark-workout: #1f6f91;
+  --mark-todo: #38702f;
+  --mark-learning: #80560a;
 }
 
 /* 暗い画面では、色の値だけを入れ替える */
@@ -275,3 +280,81 @@ input::placeholder { color: var(--sub); }
   opacity: 0;
   cursor: pointer;
 }
+
+/* ---------- 月の画面 ---------- */
+
+#tabs { margin: 4px 0 8px; }
+
+/* マスを48px以上にするため、左右の余白を少し使う */
+.weekdays,
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0 -16px;
+}
+
+.weekdays { text-align: center; font-size: 0.8rem; color: var(--sub); }
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-height: 68px;
+  padding: 1px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* 今日は太い枠と太字にする（色だけに頼らない） */
+.day.today { border: 2px solid var(--ink); font-weight: bold; }
+.day:disabled { opacity: 0.35; cursor: default; }
+
+.day-number { font-size: 0.8rem; line-height: 18px; text-align: center; }
+
+.marks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 21px 21px;
+  gap: 1px;
+}
+
+.mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+}
+
+.mark svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mark.reading { background: var(--mark-reading); }
+.mark.workout { background: var(--mark-workout); }
+.mark.todo { background: var(--mark-todo); }
+.mark.learning { background: var(--mark-learning); }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 14px;
+  margin: 14px 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+
+.legend li { display: flex; align-items: center; gap: 5px; }
+.legend .mark { width: 22px; height: 21px; }

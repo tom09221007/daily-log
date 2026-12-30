@@ -22,6 +22,7 @@ const FILES = [
   './js/rules.js',
   './js/theme.js',
   './js/view-day.js',
+  './js/view-month.js',
   './js/view-settings.js',
 ];
 

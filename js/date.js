@@ -61,3 +61,35 @@ export function isDateString(value) {
   // 2月30日のような日は、計算し直すと別の日になるので見分けられる
   return fromUtcTime(toUtcTime(value)) === value;
 }
+
+// ---------- 月のカレンダー用 ----------
+// 月は 'YYYY-MM' の文字で扱う。
+
+export function monthOf(dateString) {
+  return dateString.slice(0, 7);
+}
+
+export function addMonths(month, amount) {
+  const [year, number] = month.split('-').map(Number);
+  // 13月や0月を渡しても、Date が前後の年に直してくれる
+  const time = Date.UTC(year, number - 1 + amount, 1);
+  return monthOf(fromUtcTime(time));
+}
+
+export function formatMonth(month) {
+  const [year, number] = month.split('-').map(Number);
+  return `${year}年${number}月`;
+}
+
+export function monthDays(month) {
+  const first = `${month}-01`;
+  // getUTCDay() は日曜が0。月曜始まりにするので、月曜が0になるようにずらす
+  const blanks = (new Date(toUtcTime(first)).getUTCDay() + 6) % 7;
+  const length = diffDays(first, `${addMonths(month, 1)}-01`);
+
+  const dates = [];
+  for (let i = 0; i < length; i++) {
+    dates.push(addDays(first, i));
+  }
+  return { blanks, dates };
+}

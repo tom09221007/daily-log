@@ -1,9 +1,10 @@
 // アプリの起動と、画面の切り替え。
 
 import { loadAll } from './db.js';
-import { todayString } from './date.js';
+import { todayString, monthOf } from './date.js';
 import { getTheme, applyTheme } from './theme.js';
 import { initDayView, renderDayView, resetDayInputs } from './view-day.js';
+import { initMonthView, renderMonthView } from './view-month.js';
 import { initSettingsView, renderSettingsView, clearSettingsMessage } from './view-settings.js';
 
 const $ = (id) => document.getElementById(id);
@@ -11,6 +12,9 @@ const $ = (id) => document.getElementById(id);
 const state = {
   today: todayString(),
   selectedDate: todayString(),
+  view: 'day', // 'day' か 'month'。開いたときは「日」
+  month: monthOf(todayString()), // 「月」画面で表示している月
+  settingsOpen: false,
   persisted: false,
 };
 
@@ -23,6 +27,7 @@ async function refresh() {
   try {
     const data = await loadAll();
     renderDayView(data, state);
+    renderMonthView(data, state);
     renderSettingsView(data, state);
   } catch (error) {
     console.error(error);
@@ -53,12 +58,44 @@ function moveTo(date) {
   refresh();
 }
 
-function showSettings(visible) {
-  $('day-view').hidden = visible;
-  $('settings-view').hidden = !visible;
-  $('open-settings').hidden = visible;
-  clearSettingsMessage();
+// state の内容に合わせて、出す画面を1つだけ選ぶ
+function showCurrentScreen() {
+  const { view, settingsOpen } = state;
+  $('day-view').hidden = settingsOpen || view !== 'day';
+  $('month-view').hidden = settingsOpen || view !== 'month';
+  $('settings-view').hidden = !settingsOpen;
+  $('tabs').hidden = settingsOpen;
+  $('open-settings').hidden = settingsOpen;
+  for (const button of document.querySelectorAll('[data-view]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.view === view));
+  }
   window.scrollTo(0, 0);
+}
+
+function showSettings(visible) {
+  state.settingsOpen = visible;
+  clearSettingsMessage();
+  showCurrentScreen();
+}
+
+function showView(view) {
+  // 「月」は、いま見ている日が入っている月を開く
+  if (view === 'month') state.month = monthOf(state.selectedDate);
+  state.view = view;
+  showCurrentScreen();
+  refresh();
+}
+
+function showMonth(month) {
+  state.month = month;
+  refresh();
+}
+
+// カレンダーで日付を押したとき
+function openDay(date) {
+  state.view = 'day';
+  showCurrentScreen();
+  moveTo(date);
 }
 
 // 開いたまま日付が変わっていたら、今日の表示に直す
@@ -67,6 +104,7 @@ function checkDateChange() {
   if (today === state.today) return;
   document.activeElement?.blur();
   state.today = today;
+  state.month = monthOf(today);
   moveTo(today);
 }
 
@@ -90,11 +128,19 @@ const tools = {
   refresh,
   moveTo,
   selectedDate: () => state.selectedDate,
+  month: () => state.month,
+  showMonth,
+  openDay,
 };
 
 applyTheme(getTheme());
 initDayView(tools);
 initSettingsView(tools);
+initMonthView(tools);
+for (const button of document.querySelectorAll('[data-view]')) {
+  button.addEventListener('click', () => showView(button.dataset.view));
+}
+showCurrentScreen();
 $('open-settings').addEventListener('click', () => showSettings(true));
 $('notice-open-settings').addEventListener('click', () => showSettings(true));
 $('close-settings').addEventListener('click', () => showSettings(false));

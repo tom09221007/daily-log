@@ -96,3 +96,24 @@ export function shouldRemindBackup({ lastBackupDate, firstRecordDate: firstDate,
   if (!base) return false;
   return diffDays(base, today) >= BACKUP_REMIND_DAYS;
 }
+
+// カレンダーの印。日付ごとに、どの印を付けるかを調べる。
+// 並びはいつも 読書・運動・TODO・学び の順
+export function marksByDate(data) {
+  const days = {
+    reading: data.readings.map((item) => item.date),
+    workout: data.workouts.map((item) => item.date),
+    todo: data.todos.map((todo) => todo.completedDate).filter(Boolean),
+    learning: collectLearnings(data.learnings, data.readings).map((item) => item.date),
+  };
+
+  const marks = new Map();
+  for (const [kind, dates] of Object.entries(days)) {
+    // Set にすると、同じ日に何件あっても印は1つになる
+    for (const date of new Set(dates)) {
+      if (!marks.has(date)) marks.set(date, []);
+      marks.get(date).push(kind);
+    }
+  }
+  return marks;
+}

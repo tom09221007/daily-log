@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { toDateString, addDays, diffDays, formatDate, isDateString } from '../js/date.js';
+import {
+  toDateString, addDays, diffDays, formatDate, isDateString,
+  monthOf, addMonths, formatMonth, monthDays,
+} from '../js/date.js';
 
 test('日本時間の0時ちょうどで次の日になる', () => {
   // 世界標準時の14:59は日本の23:59、15:00は日本の翌日0:00
@@ -34,4 +37,25 @@ test('正しい日付の文字だけを受け付ける', () => {
   assert.equal(isDateString('2026-02-30'), false);
   assert.equal(isDateString('2026-1-1'), false);
   assert.equal(isDateString(null), false);
+});
+
+test('日付から月を取り出し、月を足し引きできる', () => {
+  assert.equal(monthOf('2026-12-30'), '2026-12');
+  assert.equal(addMonths('2026-12', 1), '2027-01');
+  assert.equal(addMonths('2027-01', -1), '2026-12');
+  assert.equal(formatMonth('2027-01'), '2027年1月');
+});
+
+test('月曜始まりで、1日の前の空きマスと日付の一覧を作る', () => {
+  // 2026年12月1日は火曜なので、月曜の分の1マスが空く
+  const december = monthDays('2026-12');
+  assert.equal(december.blanks, 1);
+  assert.equal(december.dates.length, 31);
+  assert.equal(december.dates[0], '2026-12-01');
+  assert.equal(december.dates[30], '2026-12-31');
+  // 日曜始まりの月は6マス、月曜始まりの月は0マス
+  assert.equal(monthDays('2026-11').blanks, 6);
+  assert.equal(monthDays('2027-02').blanks, 0);
+  // うるう年
+  assert.equal(monthDays('2028-02').dates.length, 29);
 });

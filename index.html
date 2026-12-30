@@ -18,6 +18,11 @@
 
   <p id="error" class="error" role="alert" hidden></p>
 
+  <nav id="tabs" class="choices" aria-label="画面の切り替え">
+    <button type="button" class="button" data-view="day">日</button>
+    <button type="button" class="button" data-view="month">月</button>
+  </nav>
+
   <main id="day-view">
     <nav class="date-nav">
       <button type="button" id="prev-day" class="button">前の日</button>
@@ -83,6 +88,19 @@
         <button type="submit" class="button primary">追加</button>
       </form>
     </section>
+  </main>
+
+  <main id="month-view" hidden>
+    <nav class="date-nav">
+      <button type="button" id="prev-month" class="button">前の月</button>
+      <h2><span id="month-title"></span></h2>
+      <button type="button" id="next-month" class="button">次の月</button>
+    </nav>
+    <div class="weekdays" aria-hidden="true">
+      <span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>日</span>
+    </div>
+    <div id="calendar" class="calendar"></div>
+    <ul id="legend" class="legend" aria-label="凡例"></ul>
   </main>
 
   <main id="settings-view" hidden>

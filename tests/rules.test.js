@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   daysSince, sinceLabel, sinceLevel, todosForDay,
-  collectLearnings, pickPastLearning, shouldRemindBackup, firstRecordDate,
+  collectLearnings, pickPastLearning, shouldRemindBackup, firstRecordDate, marksByDate,
 } from '../js/rules.js';
 import { addDays } from '../js/date.js';
 
@@ -109,4 +109,26 @@ test('最初の記録の日を全種類から探す', () => {
   };
   assert.equal(firstRecordDate(data), '2026-12-05');
   assert.equal(firstRecordDate({ todos: [], readings: [], workouts: [], learnings: [] }), null);
+});
+
+test('日ごとの印は、記録の種類に合わせて付ける', () => {
+  const marks = marksByDate({
+    readings: [
+      { date: '2026-12-01', comment: '' },
+      { date: '2026-12-02', comment: 'ひとこと' },
+    ],
+    workouts: [{ date: '2026-12-01' }],
+    todos: [
+      { createdDate: '2026-12-01', completedDate: '2026-12-03' },
+      { createdDate: '2026-12-04', completedDate: null },
+    ],
+    learnings: [{ date: '2026-12-05' }],
+  });
+  assert.deepEqual(marks.get('2026-12-01'), ['reading', 'workout']);
+  // 読書の「ひとこと」は学びの印も付く
+  assert.deepEqual(marks.get('2026-12-02'), ['reading', 'learning']);
+  // TODOは追加した日ではなく、完了した日
+  assert.deepEqual(marks.get('2026-12-03'), ['todo']);
+  assert.equal(marks.has('2026-12-04'), false);
+  assert.deepEqual(marks.get('2026-12-05'), ['learning']);
 });
