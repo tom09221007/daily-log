@@ -5,8 +5,8 @@
 import { loadAll, save, remove } from './db.js';
 import { addDays, formatDate } from './date.js';
 import {
-  daysSince, sinceLabel, sinceSaying, sinceLevel, levelByLimits, todosForDay, learningFrom,
-  collectLearnings, pickPastLearning, shouldRemindBackup, firstRecordDate, hiddenRecordKinds, petOf, linksFor,
+  daysSince, sinceLabel, sinceWord, pickTab, sinceLevel, levelByLimits, todosForDay, learningFrom,
+  collectLearnings, pickPastLearnings, shouldRemindBackup, firstRecordDate, hiddenRecordKinds, petOf, linksFor,
 } from './rules.js';
 import { renderPet } from './view-pet.js';
 import { ITEM_COLORS, ITEM_ICONS, MAX_CUSTOM_ITEMS } from './config.js';
@@ -66,6 +66,8 @@ let app; // app.js から受け取る道具（日付の確認、保存の実行�
 let editingId = null; // いま直している学びの id
 let editingText = '';
 let newSource = ''; // これから書く学びの出どころ。'' は「なし」
+let selectedTab = 'reading'; // 開いている項目のタブ。日を移っても変えない
+let pastIndex = 0; // 「過去の学び」の何件目を出しているか
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -158,6 +160,14 @@ export function initDayView(tools) {
   $('prev-day').addEventListener('click', () => app.moveTo(addDays(app.selectedDate(), -1)));
   $('next-day').addEventListener('click', () => app.moveTo(addDays(app.selectedDate(), 1)));
 
+  $('past-next').addEventListener('click', () => {
+    pastIndex += 1;
+    app.refresh();
+  });
+  for (const node of document.querySelectorAll('[data-open-list]')) {
+    node.addEventListener('click', () => app.showList(true));
+  }
+
   setUpAddForm('todo-form', 'todo-input', 'todos', (text, date) => (
     { text, createdDate: date, completedDate: null }
   ));
@@ -176,6 +186,7 @@ export function initDayView(tools) {
 export function resetDayInputs() {
   editingId = null;
   newSource = '';
+  pastIndex = 0;
   $('todo-input').value = '';
   $('learning-input').value = '';
 }
@@ -213,7 +224,7 @@ function renderTodos(data, selectedDate, today) {
   $('todo-list').replaceChildren(...rows);
 }
 
-// 「大きな数字」と「動物のひとこと」を作る。状態は色とひとことの両方で伝える
+// 「大きな数字」と状態の言葉を作る。状態は色と言葉の両方で伝える
 function sinceParts(days, level) {
   const head = element('div', 'since-head', '');
   if (days > 0) {
@@ -221,10 +232,10 @@ function sinceParts(days, level) {
   } else {
     head.textContent = sinceLabel(days); // 「今日やった」か「まだ記録なし」
   }
-  // 記録がないときは、ひとことを出さない
+  // 記録がないときは、言葉を出さない
   if (days === null) return [head];
 
-  return [head, element('div', 'since-say', sinceSaying(level))];
+  return [head, element('div', 'since-word', sinceWord(level))];
 }
 
 // 項目ごとのリンクのボタン
@@ -376,12 +387,39 @@ function renderLearnings(data, selectedDate, today) {
 
   renderSources(data);
 
-  const past = pickPastLearning(all, today);
-  $('past-learning').hidden = !past;
-  if (past) {
-    $('past-learning-text').textContent = past.text;
-    $('past-learning-date').textContent = [formatDate(past.date), learningFrom(data, past)].filter(Boolean).join('・');
-  }
+  const past = pickPastLearnings(all, today);
+  $('past-learning').hidden = past.length === 0;
+  // 過去の学びの枠がないとき（使い始めの1週間など）は、学びの欄から一覧を開く
+  $('learning-open-list').hidden = past.length > 0 || all.length === 0;
+  if (past.length === 0) return;
+
+  const index = pastIndex % past.length; // 最後の次は、1件目に戻る
+  const item = past[index];
+  $('past-learning-text').textContent = item.text;
+  $('past-learning-date').textContent = [`${formatDate(item.date)}の学び`, learningFrom(data, item)].filter(Boolean).join('・');
+  $('past-next').hidden = past.length === 1;
+  $('past-next').textContent = `次へ ›（${index + 1}/${past.length}）`;
+}
+
+// 項目のタブ。出せる項目を横に並べ、選んだ1つの欄だけを出す
+function renderTabs(data) {
+  const kinds = RECORDS.map((config) => config.kind).filter((kind) => !$(`${kind}-card`).hidden);
+  selectedTab = pickTab(kinds, selectedTab) ?? selectedTab;
+
+  $('item-tabs').replaceChildren(...RECORDS.filter((config) => kinds.includes(config.kind)).map((config) => {
+    const item = config.slot ? itemAt(data, config.slot) : null;
+    const name = item ? item.name : config.seal;
+    const tab = button('', () => {
+      selectedTab = config.kind;
+      app.refresh();
+    }, 'button');
+    tab.append(element('span', '', name)); // 長い名前は3行まで（CSSで切る）
+    tab.dataset.tab = item ? 'custom' : config.kind; // タブの色を CSS で決めるため
+    if (item) tab.style.setProperty('--item', ITEM_COLORS[item.color].value);
+    tab.setAttribute('aria-pressed', String(config.kind === selectedTab));
+    return tab;
+  }));
+  for (const kind of kinds) $(`${kind}-card`).hidden = kind !== selectedTab;
 }
 
 export function renderDayView(data, { selectedDate, today }) {
@@ -401,5 +439,6 @@ export function renderDayView(data, { selectedDate, today }) {
   for (const config of RECORDS) {
     renderRecord(config, data, selectedDate, today);
   }
+  renderTabs(data);
   renderLearnings(data, selectedDate, today);
 }

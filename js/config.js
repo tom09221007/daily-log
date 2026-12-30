@@ -7,14 +7,16 @@ export const SINCE_LIMITS = {
   workout: { green: 3, yellow: 6 }, // 運動（コード上の名前は workout）
 };
 
-// 「〇日ぶり」の下で、動物が言うひとこと。状態（緑・黄・赤）ごとに変える
-export const SINCE_SAYINGS = { green: 'いい調子！', yellow: 'そろそろどう？', red: '待ってたよ' };
+// 「〇日ぶり」の下に出す言葉。状態を色だけで伝えないために、緑・黄・赤ごとに変える
+export const SINCE_WORDS = { green: '順調', yellow: 'そろそろ', red: '久しぶり' };
 
 // 書き出してからこの日数がたったら、バックアップを知らせる
 export const BACKUP_REMIND_DAYS = 30;
 
 // 「過去の学び」に選ぶのは、この日数以上前のもの
 export const PAST_LEARNING_MIN_DAYS = 7;
+// 1日に「次へ」で見られる件数。多すぎると読み飛ばすので、読み切れる数にする
+export const PAST_LEARNING_COUNT = 5;
 
 // バックアップファイルの形の版番号。保存する項目を変えたら数字を上げる
 export const SCHEMA_VERSION = 3;

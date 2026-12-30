@@ -136,7 +136,10 @@ h3 {
 #reading-card { --accent: var(--mark-reading); }
 #workout-card { --accent: var(--mark-workout); }
 #custom1-card, #custom2-card { --accent: var(--item); }
-.card.learning, .card.past { --accent: var(--mark-learning); }
+.card.learning, .card.past, #list-view { --accent: var(--mark-learning); }
+[data-tab="reading"] { --accent: var(--mark-reading); }
+[data-tab="workout"] { --accent: var(--mark-workout); }
+[data-tab="custom"] { --accent: var(--item); }
 
 /* 設定の見出しは、項目の色と間違えないように、すべて同じ青にする */
 #guide-view .card,
@@ -149,7 +152,11 @@ h3 {
 :root[data-theme="dark"] #custom1-card,
 :root[data-theme="dark"] #custom2-card { --accent: color-mix(in srgb, var(--item) 60%, white); }
 :root[data-theme="dark"] .card.learning,
-:root[data-theme="dark"] .card.past { --accent: var(--yellow); }
+:root[data-theme="dark"] .card.past,
+:root[data-theme="dark"] #list-view { --accent: var(--yellow); }
+:root[data-theme="dark"] [data-tab="reading"] { --accent: var(--reading); }
+:root[data-theme="dark"] [data-tab="workout"] { --accent: var(--workout); }
+:root[data-theme="dark"] [data-tab="custom"] { --accent: color-mix(in srgb, var(--item) 60%, white); }
 
 /* ノートの区切りのような点線 */
 .card {
@@ -218,7 +225,7 @@ h3 {
   filter: url(#rough); /* インクのかすれ。形は index.html にある */
 }
 .button.record.recorded.single { font-size: 46px; } /* 一字だけなら大きく */
-.button.record.recorded + .details::before {
+.since-row:has(.recorded) + .details::before {
   content: "もう一度押すと取り消し";
   display: block;
   align-self: flex-end;
@@ -315,30 +322,11 @@ input::placeholder { color: var(--sub); }
 
 .row.done .text { text-decoration: line-through; color: var(--sub); }
 
-.since {
-  display: grid;
-  grid-template-columns: auto auto;
-  align-items: center;
-  justify-content: space-between;
-  column-gap: 8px;
-  margin: 0;
-  font-weight: bold;
-}
-.since-head { grid-column: 1; }
-.since-head { font-size: 1rem; }
-.since-number { font-size: 2.6rem; line-height: 1; margin-right: 2px; }
-/* 吹き出し。右下の角だけ小さくして、隣の動物が話しているように見せる */
-.since-say {
-  grid-column: 2;
-  grid-row: 1;
-  padding: 6px 10px;
-  /* 角の丸さをわざとそろえず、手で描いた線のようにする */
-  border: 2px solid var(--ink);
-  border-radius: 225px 225px 20px 225px / 160px 160px 20px 160px;
-  color: var(--ink);
-  font-size: 0.9rem;
-  font-weight: normal;
-}
+.since { margin: 0; font-weight: bold; text-align: center; }
+/* 小さいスマホで「まだ記録なし」が折り返さないように、画面の幅で字を小さくする */
+.since-head { font-size: clamp(0.85rem, 4.2vw, 1.15rem); white-space: nowrap; }
+.since-number { font-size: 2.8rem; line-height: 1; margin-right: 2px; }
+.since-word { font-size: 0.95rem; }
 
 .since.green { color: var(--green); }
 .since.yellow { color: var(--yellow); }
@@ -625,9 +613,12 @@ input::placeholder { color: var(--sub); }
 
 /* ---------- 育つ絵 ---------- */
 
-.since-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
-.since-row .since { flex: 1; min-width: 0; }
-.growth { margin: 0 0 8px; text-align: right; }
+/* 日数・絵・はんこを同じ幅の3列にする。過去の日は日数が隠れても、位置がずれないように列を指定する */
+.since-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; justify-items: center; row-gap: 4px; margin-bottom: 4px; }
+.since-row .since { grid-area: 1 / 1; }
+.since-row .pet { grid-area: 1 / 2; width: 92px; max-width: 100%; height: 76px; margin: 0; }
+.since-row .button.record { grid-area: 1 / 3; width: 88px; height: 88px; margin: 4px 0; }
+.since-row .growth { grid-area: 2 / 1 / auto / 3; margin: 0; text-align: center; }
 
 /* ぬりつぶし。重なる部分は、背景の色の細い線で分ける */
 .pet, .pet-icon {
@@ -637,7 +628,6 @@ input::placeholder { color: var(--sub); }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.pet { width: 60px; height: 49px; flex: none; margin-left: auto; }
 .pet-line { fill: none; stroke: var(--animal); stroke-width: 4; }
 .pet-line.thin { stroke-width: 2.4; }
 .pet-cut { fill: none; stroke: var(--bg); stroke-width: 2.4; }
@@ -785,3 +775,48 @@ input::placeholder { color: var(--sub); }
 @keyframes stamp-press { from { transform: rotate(-8deg) scale(1.5); opacity: 0.3; } }
 
 body { overflow-x: clip; } /* 画面がすべる間に、横スクロールが出ないようにする */
+
+/* ---------- 項目のタブ ---------- */
+
+#item-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; margin: 8px 0 0; }
+#item-tabs .button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 52px;
+  padding: 2px;
+  border: 0;
+  border-top: 3px solid var(--accent);
+  border-bottom: 1.5px solid var(--line);
+  border-radius: 8px 8px 0 0;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  white-space: normal;
+  word-break: break-all;
+}
+/* 選んでいるタブは、色を塗って下の線を太くし、太字にする（色だけに頼らない） */
+#item-tabs .button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 18%, var(--bg)); border-bottom: 3px solid var(--accent); font-weight: bold; }
+#item-tabs span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+/* 項目の名前はタブに出るので、欄の見出しは読み上げ用にだけ残す */
+#day-view .record-card h3 { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
+.record-card { border-top: 0; padding-top: 12px; }
+
+/* ---------- 過去の学び ---------- */
+
+#past-learning { margin-bottom: 4px; padding: 12px 14px 0; border-top: 0; border-left: 5px solid var(--accent); border-radius: 4px; background: color-mix(in srgb, var(--accent) 10%, var(--bg)); }
+#past-learning-text { font-size: 1.05rem; line-height: 1.7; }
+#past-learning-date { text-align: right; }
+.past-buttons { display: flex; justify-content: space-between; }
+.past-buttons .button { color: var(--sat); font-weight: bold; }
+
+/* 日付が2行にならないように、小さいスマホでは字を小さくする */
+#day-view .date-nav h2 { font-size: clamp(0.9rem, 4.6vw, 1.15rem); white-space: nowrap; }
+
+/* ---------- 学びの一覧 ---------- */
+
+.list-head { display: flex; align-items: center; justify-content: space-between; }
+#list-view h3 { border-left: 5px solid var(--accent); padding-left: 8px; margin-top: 16px; }
+#list-view li { padding: 10px 0; border-bottom: 1.5px dashed var(--line); }
+#list-view li p { margin: 0; }
+#list-view li .sub { text-align: right; }

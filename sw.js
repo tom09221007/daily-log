@@ -28,6 +28,7 @@ const FILES = [
   './js/theme.js',
   './js/view-day.js',
   './js/view-guide.js',
+  './js/view-list.js',
   './js/view-month.js',
   './js/view-pet.js',
   './js/view-week.js',

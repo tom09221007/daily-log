@@ -8,6 +8,7 @@ import { initSwipe } from './swipe.js';
 import { initDayView, renderDayView, resetDayInputs } from './view-day.js';
 import { initWeekView, renderWeekView } from './view-week.js';
 import { initMonthView, renderMonthView } from './view-month.js';
+import { renderListView } from './view-list.js';
 import { initSettingsView, renderSettingsView, clearSettingsMessage } from './view-settings.js';
 
 const $ = (id) => document.getElementById(id);
@@ -19,6 +20,7 @@ const state = {
   week: todayString(), // 「週」画面で表示している週の中の1日
   month: monthOf(todayString()), // 「月」画面で表示している月
   settingsOpen: false,
+  listOpen: false, // 「学びの一覧」を開いているか
   guideOpen: false,
   persisted: false,
 };
@@ -34,6 +36,7 @@ async function refresh() {
     renderDayView(data, state);
     renderWeekView(data, state);
     renderMonthView(data, state);
+    renderListView(data);
     renderSettingsView(data, state);
   } catch (error) {
     console.error(error);
@@ -78,12 +81,13 @@ function moveTo(date) {
 
 // state の内容に合わせて、出す画面を1つだけ選ぶ
 function showCurrentScreen() {
-  const { view, settingsOpen, guideOpen } = state;
+  const { view, settingsOpen, guideOpen, listOpen } = state;
   // 設定と最初の説明を開いている間は、ほかの画面とボタンを隠す
   const covered = settingsOpen || guideOpen;
-  $('day-view').hidden = covered || view !== 'day';
-  $('week-view').hidden = covered || view !== 'week';
-  $('month-view').hidden = covered || view !== 'month';
+  $('day-view').hidden = covered || listOpen || view !== 'day';
+  $('week-view').hidden = covered || listOpen || view !== 'week';
+  $('month-view').hidden = covered || listOpen || view !== 'month';
+  $('list-view').hidden = covered || !listOpen;
   $('settings-view').hidden = !settingsOpen;
   $('guide-view').hidden = !guideOpen;
   $('tabs').hidden = covered;
@@ -100,6 +104,11 @@ function showSettings(visible) {
   showCurrentScreen();
 }
 
+function showList(visible) {
+  state.listOpen = visible;
+  showCurrentScreen();
+}
+
 function showGuide(visible) {
   state.guideOpen = visible;
   state.settingsOpen = false;
@@ -112,6 +121,7 @@ function showView(view) {
   if (view === 'week') state.week = state.selectedDate;
   if (view === 'month') state.month = monthOf(state.selectedDate);
   state.view = view;
+  state.listOpen = false;
   showCurrentScreen();
   refresh();
 }
@@ -171,6 +181,7 @@ const tools = {
   showWeek,
   showMonth,
   openDay,
+  showList,
 };
 
 applyTheme(getTheme());
@@ -188,6 +199,7 @@ $('open-settings').addEventListener('click', () => showSettings(true));
 $('notice-open-settings').addEventListener('click', () => showSettings(true));
 $('close-settings').addEventListener('click', () => showSettings(false));
 
+$('close-list').addEventListener('click', () => showList(false));
 $('open-guide').addEventListener('click', () => showGuide(true));
 $('close-guide').addEventListener('click', () => showGuide(false));
 

@@ -75,24 +75,26 @@
       <button type="button" id="notice-open-settings" class="button">書き出す画面へ</button>
     </div>
 
-    <section class="card todo">
-      <h3><svg class="doodle" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h11v15H4z M7 12l3 3 9-10"/></svg><span id="todo-heading"></span></h3>
-      <ul id="todo-list" class="list"></ul>
-      <p id="todo-empty" class="empty"></p>
-      <form id="todo-form" class="add-form">
-        <input type="text" id="todo-input" aria-label="新しいTODO" placeholder="やることを追加" autocomplete="off">
-        <button type="submit" class="button primary icon" aria-label="追加"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-      </form>
+    <section id="past-learning" class="card past" hidden>
+      <h3 class="sr-only">過去の学び</h3>
+      <p id="past-learning-text" class="text"></p>
+      <p id="past-learning-date" class="sub"></p>
+      <div class="past-buttons">
+        <button type="button" class="button quiet" data-open-list>一覧を見る</button>
+        <button type="button" id="past-next" class="button quiet"></button>
+      </div>
     </section>
 
-    <section id="reading-card" class="card">
+    <div id="item-tabs" role="group" aria-label="記録する項目"></div>
+
+    <section id="reading-card" class="card record-card">
       <h3><svg class="doodle" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6q5-3 9 1 4-4 9-1v13q-5-2-9 1-4-3-9-1z M12 7v13"/></svg>読書</h3>
       <div class="since-row">
         <div id="reading-since" class="since"></div>
         <svg id="reading-pet" class="pet" viewBox="-28 -20 156 128" role="img"></svg>
+        <button type="button" id="reading-toggle" class="button record"></button>
+        <p id="reading-growth" class="sub growth"></p>
       </div>
-      <p id="reading-growth" class="sub growth"></p>
-      <button type="button" id="reading-toggle" class="button record"></button>
       <div id="reading-details" class="details">
         <label>本のタイトル（任意）
           <input type="text" id="reading-title" autocomplete="off">
@@ -104,14 +106,14 @@
       <div id="reading-links" class="links"></div>
     </section>
 
-    <section id="workout-card" class="card">
+    <section id="workout-card" class="card record-card">
       <h3><svg class="doodle" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l6-1q1 6 7 6 5 0 5 4v2H3z M3 16h18"/></svg>運動</h3>
       <div class="since-row">
         <div id="workout-since" class="since"></div>
         <svg id="workout-pet" class="pet" viewBox="-28 -20 156 128" role="img"></svg>
+        <button type="button" id="workout-toggle" class="button record"></button>
+        <p id="workout-growth" class="sub growth"></p>
       </div>
-      <p id="workout-growth" class="sub growth"></p>
-      <button type="button" id="workout-toggle" class="button record"></button>
       <div id="workout-details" class="details">
         <label>内容（任意）
           <input type="text" id="workout-part" placeholder="散歩、ゲーム、ジムなど" autocomplete="off">
@@ -123,14 +125,14 @@
       <div id="workout-links" class="links"></div>
     </section>
 
-    <section id="custom1-card" class="card" hidden>
+    <section id="custom1-card" class="card record-card" hidden>
       <h3><svg class="doodle" viewBox="0 0 24 24" aria-hidden="true"><path id="custom1-icon"/></svg><span id="custom1-name"></span></h3>
       <div class="since-row">
         <div id="custom1-since" class="since"></div>
         <svg id="custom1-pet" class="pet" viewBox="-28 -20 156 128" role="img"></svg>
+        <button type="button" id="custom1-toggle" class="button record custom"></button>
+        <p id="custom1-growth" class="sub growth"></p>
       </div>
-      <p id="custom1-growth" class="sub growth"></p>
-      <button type="button" id="custom1-toggle" class="button record custom"></button>
       <div id="custom1-details" class="details">
         <label>内容（任意）
           <input type="text" id="custom1-text" autocomplete="off">
@@ -139,14 +141,14 @@
       <div id="custom1-links" class="links"></div>
     </section>
 
-    <section id="custom2-card" class="card" hidden>
+    <section id="custom2-card" class="card record-card" hidden>
       <h3><svg class="doodle" viewBox="0 0 24 24" aria-hidden="true"><path id="custom2-icon"/></svg><span id="custom2-name"></span></h3>
       <div class="since-row">
         <div id="custom2-since" class="since"></div>
         <svg id="custom2-pet" class="pet" viewBox="-28 -20 156 128" role="img"></svg>
+        <button type="button" id="custom2-toggle" class="button record custom"></button>
+        <p id="custom2-growth" class="sub growth"></p>
       </div>
-      <p id="custom2-growth" class="sub growth"></p>
-      <button type="button" id="custom2-toggle" class="button record custom"></button>
       <div id="custom2-details" class="details">
         <label>内容（任意）
           <input type="text" id="custom2-text" autocomplete="off">
@@ -155,22 +157,36 @@
       <div id="custom2-links" class="links"></div>
     </section>
 
-    <section id="past-learning" class="card past" hidden>
-      <h3><svg class="doodle" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17h6 M10 21h4 M9 17q-4-3-4-7a7 7 0 0 1 14 0q0 4-4 7"/></svg>過去の学び</h3>
-      <p id="past-learning-text" class="text"></p>
-      <p id="past-learning-date" class="sub"></p>
+    <section class="card todo">
+      <h3><svg class="doodle" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h11v15H4z M7 12l3 3 9-10"/></svg><span id="todo-heading"></span></h3>
+      <ul id="todo-list" class="list"></ul>
+      <p id="todo-empty" class="empty"></p>
+      <form id="todo-form" class="add-form">
+        <input type="text" id="todo-input" aria-label="新しいTODO" placeholder="やることを追加" autocomplete="off">
+        <button type="submit" class="button primary icon" aria-label="追加"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      </form>
     </section>
 
     <section class="card learning">
       <h3><svg class="doodle" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z M14 6l4 4"/></svg>学び</h3>
       <ul id="learning-list" class="list"></ul>
       <p id="learning-empty" class="empty">まだありません</p>
+      <button type="button" id="learning-open-list" class="button" data-open-list hidden>学びの一覧を見る</button>
       <div id="learning-sources" class="choices sources" role="group" aria-label="何からの学びか"></div>
       <form id="learning-form" class="add-form">
         <input type="text" id="learning-input" aria-label="新しい学び" placeholder="学びを1行で" autocomplete="off">
         <button type="submit" class="button primary icon" aria-label="追加"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
       </form>
     </section>
+  </main>
+
+  <main id="list-view" hidden>
+    <div class="list-head">
+      <h2>学びの一覧</h2>
+      <button type="button" id="close-list" class="button close" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <p id="list-count" class="sub"></p>
+    <div id="list-months"></div>
   </main>
 
   <main id="week-view" hidden>

@@ -3,8 +3,8 @@
 
 import { diffDays } from './date.js';
 import {
-  SINCE_LIMITS, BACKUP_REMIND_DAYS, PAST_LEARNING_MIN_DAYS,
-  MAX_CUSTOM_ITEMS, MAX_NAME_LENGTH, MAX_LINKS_PER_ITEM, GROWTH_STEPS, GROWTH_WORDS, DEFAULT_PETS, SINCE_SAYINGS,
+  SINCE_LIMITS, BACKUP_REMIND_DAYS, PAST_LEARNING_MIN_DAYS, PAST_LEARNING_COUNT,
+  MAX_CUSTOM_ITEMS, MAX_NAME_LENGTH, MAX_LINKS_PER_ITEM, GROWTH_STEPS, GROWTH_WORDS, DEFAULT_PETS, SINCE_WORDS,
 } from './config.js';
 
 // 最後に記録した日から今日まで何日か。記録がなければ null
@@ -25,9 +25,25 @@ export function sinceLabel(days) {
   return `${days}日ぶり`;
 }
 
-// 動物のひとこと。記録がないとき（level が 'none'）は空
-export function sinceSaying(level) {
-  return SINCE_SAYINGS[level] ?? '';
+// 状態の言葉。記録がないとき（level が 'none'）は空
+export function sinceWord(level) {
+  return SINCE_WORDS[level] ?? '';
+}
+
+// 開くタブを決める。選んでいた項目が隠れたり消えたりしたら、先頭にする
+export function pickTab(kinds, current) {
+  return kinds.includes(current) ? current : kinds[0] ?? null;
+}
+
+// 学びを新しい順に並べて、月ごとにまとめる
+export function groupByMonth(items) {
+  const groups = [];
+  for (const item of [...items].sort((a, b) => b.date.localeCompare(a.date))) {
+    const month = item.date.slice(0, 7); // 'YYYY-MM'
+    if (groups.at(-1)?.month !== month) groups.push({ month, items: [] });
+    groups.at(-1).items.push(item);
+  }
+  return groups;
 }
 
 export function levelByLimits(limits, days) {
@@ -139,20 +155,13 @@ function hashText(text) {
   return hash >>> 0;
 }
 
-// 「今日の日付＋id」の数がいちばん小さいものを選ぶ。
+// 「今日の日付＋id」の数が小さい順に、決まった件数まで選ぶ。
 // 同じ日なら同じ結果になり、日が変わると別のものが選ばれる。
-export function pickPastLearning(items, today) {
-  let picked = null;
-  let smallest = Infinity;
-  for (const item of items) {
-    if (diffDays(item.date, today) < PAST_LEARNING_MIN_DAYS) continue;
-    const number = hashText(today + item.id);
-    if (number < smallest) {
-      smallest = number;
-      picked = item;
-    }
-  }
-  return picked;
+export function pickPastLearnings(items, today) {
+  return items
+    .filter((item) => diffDays(item.date, today) >= PAST_LEARNING_MIN_DAYS)
+    .sort((a, b) => hashText(today + a.id) - hashText(today + b.id))
+    .slice(0, PAST_LEARNING_COUNT);
 }
 
 export function firstRecordDate(data) {

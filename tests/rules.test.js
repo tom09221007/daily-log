@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  daysSince, sinceLabel, sinceSaying, sinceLevel, todosForDay,
-  collectLearnings, learningFrom, pickPastLearning, shouldRemindBackup, firstRecordDate, dayLines, marksByDate, countByKind, hiddenRecordKinds, countInMonth, growthStage, growthMessage,
+  daysSince, sinceLabel, sinceWord, sinceLevel, todosForDay,
+  collectLearnings, learningFrom, pickPastLearnings, pickTab, groupByMonth, shouldRemindBackup, firstRecordDate, dayLines, marksByDate, countByKind, hiddenRecordKinds, countInMonth, growthStage, growthMessage,
   levelByLimits, freeSlot, checkItemInput,
 } from '../js/rules.js';
 import { addDays } from '../js/date.js';
@@ -72,18 +72,18 @@ test('読書のひとことも学びとして集める（空のひとことは�
 test('過去の学びは7日以上前からだけ選ぶ', () => {
   const six = { id: 'x', date: addDays(today, -6) };
   const seven = { id: 'y', date: addDays(today, -7) };
-  assert.equal(pickPastLearning([six], today), null);
-  assert.equal(pickPastLearning([six, seven], today), seven);
+  assert.deepEqual(pickPastLearnings([six], today), []);
+  assert.deepEqual(pickPastLearnings([six, seven], today), [seven]);
 });
 
 test('過去の学びは同じ日なら並び順が違っても同じ、日が変われば入れ替わる', () => {
   const list = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id, date: '2026-11-01' }));
-  const first = pickPastLearning(list, today);
-  assert.equal(pickPastLearning([...list].reverse(), today), first);
+  const first = pickPastLearnings(list, today);
+  assert.deepEqual(pickPastLearnings([...list].reverse(), today), first);
 
   const picked = new Set();
   for (let i = 0; i < 30; i++) {
-    picked.add(pickPastLearning(list, addDays(today, i)).id);
+    picked.add(pickPastLearnings(list, addDays(today, i))[0].id);
   }
   assert.ok(picked.size >= 3);
 });
@@ -263,11 +263,11 @@ test('絵の下の言葉は、次の段階まであと何回かを出す', () =>
   assert.equal(growthMessage('flower', 10), '今月 10回・花が咲きました');
 });
 
-test('動物のひとことは、状態で変わる。記録がなければ何も言わない', () => {
-  assert.equal(sinceSaying('green'), 'いい調子！');
-  assert.equal(sinceSaying('yellow'), 'そろそろどう？');
-  assert.equal(sinceSaying('red'), '待ってたよ');
-  assert.equal(sinceSaying('none'), '');
+test('状態の言葉は、緑・黄・赤で変わる。記録がなければ出さない', () => {
+  assert.equal(sinceWord('green'), '順調');
+  assert.equal(sinceWord('yellow'), 'そろそろ');
+  assert.equal(sinceWord('red'), '久しぶり');
+  assert.equal(sinceWord('none'), '');
 });
 
 test('学びの出どころの札', () => {
@@ -283,4 +283,25 @@ test('学びの出どころの札', () => {
   assert.equal(from(''), '');
   assert.equal(from(undefined), ''); // 前からある学び
   assert.equal(from('消した項目のid'), '');
+});
+
+test('過去の学びは、同じものを含めず5件まで選ぶ', () => {
+  const list = Array.from({ length: 8 }, (_, i) => ({ id: `p${i}`, date: '2026-01-01' }));
+  const picked = pickPastLearnings(list, '2026-02-01');
+  assert.equal(picked.length, 5);
+  assert.equal(new Set(picked).size, 5);
+});
+
+test('項目のタブは、選んでいたものがなくなったら先頭にする', () => {
+  assert.equal(pickTab(['reading', 'workout'], 'workout'), 'workout');
+  assert.equal(pickTab(['workout'], 'reading'), 'workout');
+  assert.equal(pickTab([], 'reading'), null);
+});
+
+test('学びの一覧は、新しい順に月ごとにまとめる', () => {
+  const items = [{ date: '2026-11-19' }, { date: '2027-01-02' }, { date: '2026-11-27' }];
+  assert.deepEqual(groupByMonth(items), [
+    { month: '2027-01', items: [{ date: '2027-01-02' }] },
+    { month: '2026-11', items: [{ date: '2026-11-27' }, { date: '2026-11-19' }] },
+  ]);
 });
