@@ -263,6 +263,6 @@ test('絵の下の言葉は、次の段階まであと何回かを出す', () =>
   assert.equal(growthMessage('flower', 10), '今月 10回・花が咲きました');
 });
 
-test('空いた日の丸は、日数の分だけ塗り、7個で止まる', () => {
-  assert.deepEqual([null, 0, 1, 6, 7, 14].map(filledDots), [0, 0, 1, 6, 7, 7]);
+test('空いた日の丸は、日数の分だけ塗り、10個で止まる', () => {
+  assert.deepEqual([null, 0, 1, 9, 10, 14].map(filledDots), [0, 0, 1, 9, 10, 10]);
 });

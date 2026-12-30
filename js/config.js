@@ -8,7 +8,7 @@ export const SINCE_LIMITS = {
 };
 
 // 「〇日ぶり」の下に並べる丸の数。これより多い日数は、全部塗る
-export const SINCE_DOTS = 7;
+export const SINCE_DOTS = 10;
 
 // 書き出してからこの日数がたったら、バックアップを知らせる
 export const BACKUP_REMIND_DAYS = 30;
