@@ -170,7 +170,9 @@ export function pickPastLearnings(items, today) {
     .filter((item) => diffDays(item.date, today) >= PAST_LEARNING_MIN_DAYS)
     // 書いたばかりの学びが隠れないように、今日の分を先にする
     .sort((a, b) => (b.date === today) - (a.date === today) || hashText(today + a.id) - hashText(today + b.id))
-    .slice(0, PAST_LEARNING_COUNT);
+    .slice(0, PAST_LEARNING_COUNT)
+    // どれを出すかは日替わりで選び、並べるのは新しい日付順にする
+    .sort((a, b) => b.date.localeCompare(a.date));
 }
 
 export function firstRecordDate(data) {

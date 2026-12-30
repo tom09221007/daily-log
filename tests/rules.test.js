@@ -313,3 +313,9 @@ test('直近7日は古い順に並び、記録した日だけ done になる。�
   ]);
   assert.deepEqual(days.map((day) => day.done), [false, true, false, false, false, false, true]);
 });
+
+test('過去の学びは新しい日付順に並ぶ', () => {
+  const list = ['2026-12-03', '2026-12-29', '2026-11-15', '2026-12-10', '2026-12-30'].map((date) => ({ id: date, date }));
+  const dates = pickPastLearnings(list, '2026-12-30').map((item) => item.date);
+  assert.deepEqual(dates, ['2026-12-30', '2026-12-29', '2026-12-10', '2026-12-03', '2026-11-15']);
+});
