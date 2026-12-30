@@ -45,7 +45,7 @@ const itemAt = (data, slot) => data.customItems.find((item) => item.slot === slo
 for (let slot = 1; slot <= MAX_CUSTOM_ITEMS; slot++) {
   RECORDS.push({
     kind: `custom${slot}`,
-    seal: '記録', // 項目の名前は長いことがあり、はんこに入らない
+    seal: '', // 項目の名前は長いことがあり、はんこに入らないので「済」だけ
     slot,
     store: 'customRecords',
     buttonText: () => '記録する',
@@ -269,8 +269,9 @@ function renderRecord(config, data, selectedDate, today) {
   const record = config.recordsOf(data).find((item) => item.date === selectedDate);
   const toggle = $(`${config.kind}-toggle`);
   const doneText = config.slot ? '記録した' : config.buttonText();
-  // 押したあとは角印。縦書きの2行にする
-  toggle.textContent = record ? `${config.seal}\n済` : config.buttonText();
+  // 押したあとは角印。縦書きで、項目の言葉があれば2行にする
+  toggle.textContent = record ? [config.seal, '済'].filter(Boolean).join('\n') : config.buttonText();
+  toggle.classList.toggle('single', !config.seal);
   toggle.setAttribute('aria-label', record ? `${doneText}（押すと取り消し）` : config.buttonText());
   toggle.classList.toggle('recorded', Boolean(record));
   toggle.setAttribute('aria-pressed', String(Boolean(record)));

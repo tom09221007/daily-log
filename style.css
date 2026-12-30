@@ -215,6 +215,7 @@ h3 {
   writing-mode: vertical-rl;
   filter: url(#rough); /* インクのかすれ。形は index.html にある */
 }
+.button.record.recorded.single { font-size: 46px; } /* 一字だけなら大きく */
 .button.record.recorded + .details::before {
   content: "もう一度押すと取り消し";
   display: block;
