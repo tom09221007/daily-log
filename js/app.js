@@ -4,6 +4,7 @@ import { loadAll } from './db.js';
 import { todayString, monthOf } from './date.js';
 import { shouldShowGuide, markGuideSeen } from './view-guide.js';
 import { getTheme, applyTheme } from './theme.js';
+import { initSwipe } from './swipe.js';
 import { initDayView, renderDayView, resetDayInputs } from './view-day.js';
 import { initWeekView, renderWeekView } from './view-week.js';
 import { initMonthView, renderMonthView } from './view-month.js';
@@ -163,6 +164,7 @@ initDayView(tools);
 initSettingsView(tools);
 initWeekView(tools);
 initMonthView(tools);
+initSwipe();
 for (const button of document.querySelectorAll('[data-view]')) {
   button.addEventListener('click', () => showView(button.dataset.view));
 }
