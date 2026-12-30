@@ -19,14 +19,15 @@ export const SCHEMA_VERSION = 2;
 // ---------- 自分で追加する項目 ----------
 // 追加できる数。月のカレンダーの3段目が2マスなので、2つまで
 export const MAX_CUSTOM_ITEMS = 2;
-export const MAX_NAME_LENGTH = 10;
+export const MAX_NAME_LENGTH = 15;
 
 // 選べる色。白い絵と白い文字が読める濃さにしている
 export const ITEM_COLORS = {
-  purple: { name: 'むらさき', value: '#6b4fa0' },
-  pink: { name: 'ピンク', value: '#a8456f' },
-  teal: { name: 'みどり青', value: '#17726a' },
-  gray: { name: 'はいいろ', value: '#5a6478' },
+  purple: { name: '紫', value: '#6b4fa0' },
+  pink: { name: '桃色', value: '#a8456f' },
+  teal: { name: '緑青色', value: '#17726a' },
+  gray: { name: '灰色', value: '#5a6478' },
+  gold:{name:'金色',value:'#8a6d00'}
 };
 
 // 選べる小さな絵（d は線の形）

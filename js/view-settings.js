@@ -5,7 +5,7 @@ import { formatDate, todayString } from './date.js';
 import { createBackupText, parseBackupText } from './backup.js';
 import { getTheme, setTheme } from './theme.js';
 import { checkItemInput, freeSlot, sortBySlot } from './rules.js';
-import { ITEM_COLORS, ITEM_ICONS } from './config.js';
+import { ITEM_COLORS, ITEM_ICONS, MAX_NAME_LENGTH } from './config.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -175,6 +175,8 @@ function renderItems(items) {
 }
 
 export function initSettingsView(tools) {
+  // 文字数の上限は config.js の1か所で決める
+  $('item-name').maxLength = MAX_NAME_LENGTH;
   addChoices('item-colors', 'item-color', ITEM_COLORS, (color) => {
     const dot = document.createElement('span');
     dot.className = 'dot';
