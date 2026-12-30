@@ -389,6 +389,8 @@ function renderLearnings(data, selectedDate, today) {
 
   const past = pickPastLearnings(all, today);
   $('past-learning').hidden = past.length === 0;
+  // 使い始めは過去の学びがないので、ここに何が出るかを知らせる
+  $('past-empty').hidden = past.length > 0;
   // 過去の学びの枠がないとき（使い始めの1週間など）は、学びの欄から一覧を開く
   $('learning-open-list').hidden = past.length > 0 || all.length === 0;
   if (past.length === 0) return;
@@ -402,7 +404,7 @@ function renderLearnings(data, selectedDate, today) {
 }
 
 // 項目のタブ。出せる項目を横に並べ、選んだ1つの欄だけを出す
-function renderTabs(data) {
+function renderTabs(data, selectedDate, today) {
   const kinds = RECORDS.map((config) => config.kind).filter((kind) => !$(`${kind}-card`).hidden);
   selectedTab = pickTab(kinds, selectedTab) ?? selectedTab;
 
@@ -417,6 +419,13 @@ function renderTabs(data) {
     tab.dataset.tab = item ? 'custom' : config.kind; // タブの色を CSS で決めるため
     if (item) tab.style.setProperty('--item', ITEM_COLORS[item.color].value);
     tab.setAttribute('aria-pressed', String(config.kind === selectedTab));
+    // ほかのタブを開いていても気づけるように、久しぶり（赤）の項目には「！」を付ける。
+    // 日数は今日が基準なので、過去の日の画面では付けない
+    const level = config.level(data, daysSince(config.recordsOf(data), today));
+    if (selectedDate === today && level === 'red') {
+      tab.append(element('b', 'tab-alert', '！'));
+      tab.setAttribute('aria-label', `${name}（${sinceWord(level)}）`);
+    }
     return tab;
   }));
   for (const kind of kinds) $(`${kind}-card`).hidden = kind !== selectedTab;
@@ -439,6 +448,6 @@ export function renderDayView(data, { selectedDate, today }) {
   for (const config of RECORDS) {
     renderRecord(config, data, selectedDate, today);
   }
-  renderTabs(data);
+  renderTabs(data, selectedDate, today);
   renderLearnings(data, selectedDate, today);
 }

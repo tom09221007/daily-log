@@ -810,6 +810,12 @@ body { overflow-x: clip; } /* 画面がすべる間に、横スクロールが�
 .past-buttons { display: flex; justify-content: space-between; }
 .past-buttons .button { color: var(--sat); font-weight: bold; }
 
+.past-empty { margin: 0 0 4px; padding: 14px; border: 1.5px dashed var(--mark-learning); border-radius: 4px; color: var(--sub); font-size: 0.85rem; text-align: center; }
+
+/* 久しぶりの項目のタブの角に出す「！」 */
+#item-tabs .button { position: relative; }
+.tab-alert { position: absolute; top: -9px; right: -2px; display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--seal); color: var(--bg); font-size: 0.85rem; }
+
 /* 日付が2行にならないように、小さいスマホでは字を小さくする */
 #day-view .date-nav h2 { font-size: clamp(0.9rem, 4.6vw, 1.15rem); white-space: nowrap; }
 
