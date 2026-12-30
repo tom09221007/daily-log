@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { petArt, petIcon } from '../js/pet-art.js';
 import { PET_CHOICES, GROWTH_STEPS } from '../js/config.js';
 
-test('選べる絵は7つで、どれにも全部の段階の形がある', () => {
-  assert.deepEqual(Object.keys(PET_CHOICES), ['cat', 'dog', 'horse', 'rabbit', 'turtle', 'owl', 'flower']);
+test('選べる絵は10個で、どれにも全部の段階の形がある', () => {
+  assert.deepEqual(Object.keys(PET_CHOICES), ['cat', 'dog', 'horse', 'rabbit', 'turtle', 'owl', 'panda', 'penguin', 'hedgehog', 'flower']);
   for (const petId of Object.keys(PET_CHOICES)) {
     assert.ok(petIcon(petId).length > 0, petId);
     GROWTH_STEPS.forEach((_, stage) => {

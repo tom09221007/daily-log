@@ -11,6 +11,13 @@ function owlFoot(x, s, top) {
   return `${x + s / 2} ${top}L${x + s} 99L${x - 7 + s} 101Q${x - 7 + s} 104 ${x - 3 + s} 103L${x + s} 102L${x + 1 + s} 104Q${x + 4 + s} 105 ${x + 4 + s} 102L${x + 9 + s} 103Q${x + 12 + s} 101 ${x + 8 + s} 99L${x + 6 + s} 98L${x + 6 + s / 2} ${top}`;
 }
 
+// 足の裏が平らな、太さ w の脚。y は付け根の高さ、s は足先のずれ
+const leg = (x, y, w, s) => `M${x} ${y}L${x + s} 99Q${x + s} 104 ${x + 6 + s} 103H${x + w + s}Q${x + w + 3 + s} 100 ${x + w + s} 96L${x + w} ${y}Z`;
+// 白い毛の部分。画面の背景色で塗ると、暗い画面でもなじむ
+const WHITE = 'style="fill:var(--bg);stroke:none"';
+const OUTLINE = 'style="fill:var(--bg);stroke:var(--animal);stroke-width:2.2"';
+const DARK = 'style="fill:var(--animal);stroke:none"';
+
 const SHAPES = {
   cat: {
     far: (f, r) => `M53 70L${57 + f / 2} 90L${56 + f} 99Q${56 + f} 102 ${59 + f} 102H${64 + f}Q${66 + f} 99 ${62 + f} 97L61 70ZM78 70L${73 + r / 2} 86L${76 + r} 99Q${76 + r} 102 ${79 + r} 102H${84 + r}Q${86 + r} 99 ${82 + r} 97L${81 + r / 2} 87L90 73Z`,
@@ -64,6 +71,32 @@ const SHAPES = {
     tailBase: '90px 76px',
     face: '<circle class="pet-eye" cx="41" cy="40" r="13"/><circle class="pet-eye" cx="69" cy="40" r="13"/><circle cx="42" cy="40" r="7"/><circle cx="68" cy="40" r="7"/><circle class="pet-eye" cx="39" cy="37" r="2.4"/><circle class="pet-eye" cx="65" cy="37" r="2.4"/><path class="pet-beak" d="M49 49L55 61L61 49Q55 46 49 49Z"/><path class="pet-cut" d="M44 68l5 5 5-5M58 68l5 5 5-5M51 78l5 5 5-5"/>',
     sleep: '<g transform="translate(0 16)"><path d="M28 24Q38 30 46 32Q56 29 66 32Q76 30 88 22Q88 34 85 42Q94 52 94 66Q92 86 58 88Q24 86 24 64Q24 50 30 44Q26 36 28 24Z"/><path class="pet-cut" d="M34 52q7 7 15 0M62 52q7 7 15 0"/><path class="pet-beak" d="M51 60L56 68L61 60Z"/></g>',
+  },
+  panda: {
+    far: (f, r) => leg(46, 78, 11, f) + leg(82, 78, 11, r),
+    // 前脚から肩までの黒い帯と、後ろ脚
+    body: (f, r) => `M30 44Q40 36 52 34Q60 50 54 70Q52 80 56 88L${50 + f} 101Q${44 + f} 104 ${34 + f} 101L32 78Q24 68 30 44ZM84 70Q100 60 106 72Q108 82 102 86L${104 + r} 100Q${100 + r} 104 ${88 + r} 102L86 88Q80 80 84 70Z`,
+    tail: 'M106 62Q116 62 112 71L106 72Z',
+    tailBase: '108px 68px',
+    face: `<path ${OUTLINE} d="M52 35Q62 33 74 34Q104 38 108 62Q110 76 102 84Q96 72 84 72Q80 80 84 89Q70 92 57 88Q52 78 55 68Q60 50 52 35Z"/><path d="M20 30Q18 16 28 16Q36 18 34 29ZM42 31Q48 20 55 26Q58 34 48 39Z"/><path ${OUTLINE} d="M4 58Q4 50 12 46Q16 30 32 28Q48 30 50 48Q52 66 36 72Q20 76 10 68Q4 66 4 58Z"/><path ${DARK} d="M19 46Q27 42 29 50Q29 58 21 61Q14 60 15 54ZM4 57Q9 54 12 58Q10 64 5 62Z"/><circle ${WHITE} cx="22" cy="51" r="2.2"/><path d="M6 63q5 5 12 3" style="fill:none;stroke:var(--animal);stroke-width:1.6"/>`,
+    sleep: `<g transform="translate(0 18)"><path ${OUTLINE} d="M36 52Q56 42 80 48Q108 54 108 70Q108 84 92 85H40Z"/><path d="M36 52Q46 46 58 46Q66 64 58 85H40ZM86 62Q106 58 108 72Q106 84 92 85H76Q74 68 86 62ZM16 52Q12 40 22 40Q31 42 29 51ZM40 52Q46 42 53 48Q55 56 46 60Z"/><path ${OUTLINE} d="M4 74Q6 56 22 50Q42 46 49 62Q54 80 36 84Q18 88 8 82Q4 80 4 74Z"/><path ${DARK} d="M16 66Q24 62 28 68Q24 76 15 74ZM4 74Q9 71 12 75Q10 80 5 79Z"/><path class="pet-cut" d="M17 70q4 3 8-1"/></g>`,
+  },
+  penguin: {
+    far: (f) => `M70 92L${68 + f} 102H${86 + f}L78 93Z`,
+    body: (f, r) => `M50 8Q64 2 72 14Q76 22 76 32Q92 48 92 70Q91 86 82 92L94 102L76 96Q70 98 66 97L${62 + r} 102H${44 + r}L54 95Q42 88 42 68Q42 50 49 36Q46 30 46 26L24 27Q34 20 40 17Q43 10 50 8Z`,
+    tail: 'M80 90l16 12-20-6z',
+    tailBase: '80px 92px',
+    face: `<path ${WHITE} d="M49 36Q58 38 64 46Q74 62 73 78Q72 92 64 95Q52 96 47 86Q42 76 43 62Q44 48 49 36ZM56 17Q66 16 68 26Q68 36 58 40Q52 36 55 30Q60 26 56 17Z"/><path d="M70 40Q82 54 82 76Q80 84 76 82Q70 64 66 48Z" style="stroke:var(--bg);stroke-width:1.8"/><circle ${WHITE} cx="49" cy="18" r="2.6"/>`,
+    sleep: `<g transform="translate(0 16)"><path d="M62 24Q84 24 88 46Q100 66 94 80L104 86L86 86Q76 88 58 87Q36 86 36 68Q36 52 44 44Q44 30 62 24Z"/><path ${WHITE} d="M46 52Q58 52 64 62Q70 74 66 83Q52 84 45 78Q40 68 46 52Z"/><path d="M70 50Q84 62 84 78Q78 82 74 76Q70 64 66 54Z" style="stroke:var(--bg);stroke-width:1.8"/><path class="pet-cut" d="M52 38q5 4 10 0"/></g>`,
+  },
+  hedgehog: {
+    far: (f, r) => leg(56, 86, 7, f) + leg(92, 86, 7, r),
+    // 背中の針と脚
+    body: (f, r) => `M34 62L36 50L42 56L43 42L51 50L55 34L62 46L69 32L74 45L83 36L85 50L96 44L96 58L108 56L104 68L116 72L106 79L114 88L100 90${leg(83, 88, 8, r)}Q70 95 52 90${leg(41, 88, 8, f)}Q34 82 34 62Z`,
+    tail: 'M108 84q9 1 8 6t-10 1z',
+    tailBase: '108px 87px',
+    face: `<path class="pet-cut" d="M50 56l6 10M62 48l5 12M75 49l2 12M88 56l-3 11M99 66l-8 7M58 68l6 9M71 65l4 11M84 68l1 11M94 78l-6 6M66 80l5 7M80 81l3 6"/><path ${OUTLINE} d="M6 82Q10 77 18 73Q26 60 40 60Q52 68 52 82Q50 92 36 93Q22 93 13 88Q6 87 6 82Z"/><path d="M39 63Q40 54 47 55Q53 60 48 68Z"/><circle ${DARK} cx="24" cy="78" r="3.2"/><circle ${WHITE} cx="23" cy="77" r="1"/><circle ${DARK} cx="6.5" cy="82" r="3.4"/><path d="M9 87q7 3 13 1M14 82l-11-5M15 85l-12 3" style="fill:none;stroke:var(--animal);stroke-width:0.9"/>`,
+    sleep: `<g transform="translate(0 8)"><path d="M26 92Q22 74 34 68L32 56L44 60L46 46L58 54L66 40L74 52L86 42L88 56L102 52L98 66L112 70L102 78L112 92Z"/><path ${OUTLINE} d="M22 90Q22 72 40 72Q54 76 54 90Z"/><circle ${DARK} cx="24" cy="87" r="3.4"/><path class="pet-cut" d="M58 62l6 8M74 60l5 9M88 66l3 9M66 76l6 8M84 80l5 7"/><path d="M32 82q4 3 8 0" style="fill:none;stroke:var(--animal);stroke-width:2.2"/></g>`,
   },
 };
 

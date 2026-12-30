@@ -656,6 +656,7 @@ input::placeholder { color: var(--sub); }
 .pet-title { margin: 8px 0 4px; }
 .pet-choices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .pet-choice { display: flex; flex-direction: column; align-items: center; padding: 4px; }
+.pet-choice:disabled { justify-content: center; border-style: dashed; color: var(--sub); font-size: 2rem; }
 .pet-choice[aria-pressed="true"] { border: 2px solid var(--caret); font-weight: bold; }
 .pet-icon { width: 100%; max-width: 56px; height: 44px; }
 

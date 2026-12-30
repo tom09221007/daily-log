@@ -1,8 +1,8 @@
 // 「図鑑」の画面。届いた順に左上から並べ、まだの枠は「？」だけにする。
 
-import { PET_CHOICES } from './config.js';
+import { PET_CHOICES, BOOK_PETS } from './config.js';
 import { petIcon } from './pet-art.js';
-import { mainSettings } from './rules.js';
+import { mainSettings, bookEntries } from './rules.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -21,8 +21,8 @@ function card(entry) {
 }
 
 export function renderBookView(data) {
-  const collected = mainSettings(data).collected ?? [];
-  const total = Object.keys(PET_CHOICES).length;
+  const collected = bookEntries(mainSettings(data).collected);
+  const total = BOOK_PETS.length;
   $('book-count').textContent = `${collected.length} / ${total}`;
   $('book-list').replaceChildren(...Array.from({ length: total }, (_, i) => card(collected[i])));
   $('book-complete').hidden = collected.length < total;

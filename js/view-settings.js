@@ -4,7 +4,7 @@ import { loadAll, save, remove, replaceAll, removeCustomItem } from './db.js';
 import { formatDate, todayString } from './date.js';
 import { createBackupText, parseBackupText } from './backup.js';
 import { getTheme, setTheme } from './theme.js';
-import { checkItemInput, freeSlot, sortBySlot, mainSettings, petOf, petSettingKey, checkLinkInput, linksFor, canAddLink } from './rules.js';
+import { checkItemInput, freeSlot, sortBySlot, mainSettings, petOf, petSettingKey, bookEntries, checkLinkInput, linksFor, canAddLink } from './rules.js';
 import { ITEM_COLORS, ITEM_ICONS, MAX_NAME_LENGTH, PET_CHOICES, MAX_LINKS_PER_ITEM } from './config.js';
 import { setIcon } from './icons.js';
 import { petIcon } from './pet-art.js';
@@ -104,12 +104,20 @@ function choosePet(kind, petId) {
   });
 }
 
-function petButton(kind, petId, selected) {
+function petButton(kind, petId, selected, locked) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'button pet-choice';
   button.setAttribute('aria-pressed', String(selected));
   button.addEventListener('click', () => choosePet(kind, petId));
+
+  // 図鑑に届くまでは、何の絵か分からないように「？」にする
+  if (locked) {
+    button.disabled = true;
+    button.textContent = '？';
+    button.setAttribute('aria-label', 'まだ図鑑にいない絵');
+    return button;
+  }
 
   const picture = document.createElementNS(SVG_NS, 'svg');
   picture.setAttribute('viewBox', '0 0 128 110');
@@ -132,6 +140,13 @@ function renderPetChoices(data) {
     ...sortBySlot(data.customItems).map((item) => ({ kind: `custom${item.slot}`, name: item.name })),
   ];
 
+  // 選べる図鑑の絵：届いた子と、解放式になる前から選んでいる子
+  const settings = mainSettings(data);
+  const usable = new Set([
+    ...bookEntries(settings.collected).map((entry) => entry.petId),
+    ...rows.map(({ kind }) => petOf(data, kind)),
+  ]);
+
   const groups = rows.map(({ kind, name }) => {
     const group = document.createElement('div');
     group.setAttribute('role', 'group');
@@ -144,7 +159,7 @@ function renderPetChoices(data) {
     const buttons = document.createElement('div');
     buttons.className = 'pet-choices';
     const current = petOf(data, kind);
-    buttons.append(...Object.keys(PET_CHOICES).map((petId) => petButton(kind, petId, petId === current)));
+    buttons.append(...Object.keys(PET_CHOICES).map((petId) => petButton(kind, petId, petId === current, PET_CHOICES[petId].book && !usable.has(petId))));
 
     group.append(title, buttons);
     return group;

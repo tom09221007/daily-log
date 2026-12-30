@@ -5,7 +5,7 @@ import { addDays, diffDays } from './date.js';
 import {
   SINCE_LIMITS, BACKUP_REMIND_DAYS, PAST_LEARNING_COUNT, RECENT_DAYS,
   MAX_CUSTOM_ITEMS, MAX_NAME_LENGTH, MAX_LINKS_PER_ITEM, GROWTH_STEPS, GROWTH_WORDS, DEFAULT_PETS, SINCE_WORDS,
-  BONUS_STAMP_EVERY, BONUS_STAMPS, MILESTONE, BOOK_COUNT, PET_CHOICES,
+  BONUS_STAMP_EVERY, BONUS_STAMPS, MILESTONE, BOOK_COUNT, BOOK_PETS,
 } from './config.js';
 
 // 最後に記録した日から今日まで何日か。記録がなければ null
@@ -57,10 +57,13 @@ export function milestoneFor(count) {
 // 図鑑に届く1匹を決める。届かなければ null。
 // source は項目（'reading'、'workout'、追加した項目の id）。取り消して記録し直しても
 // 何匹も増えないように、同じ項目の同じ月には1匹だけにする
+// 図鑑の中身。最初から選べる絵が混じっていても数えない
+export const bookEntries = (collected = []) => collected.filter((entry) => BOOK_PETS.includes(entry.petId));
+
 export function collectPet(collected, { source, month, count }, random = Math.random) {
   if (count < BOOK_COUNT) return null;
-  if (collected.some((entry) => entry.source === source && entry.month === month)) return null;
-  const rest = Object.keys(PET_CHOICES).filter((petId) => !collected.some((entry) => entry.petId === petId));
+  if (bookEntries(collected).some((entry) => entry.source === source && entry.month === month)) return null;
+  const rest = BOOK_PETS.filter((petId) => !collected.some((entry) => entry.petId === petId));
   if (rest.length === 0) return null;
   return { petId: rest[Math.floor(random() * rest.length)], month, source };
 }

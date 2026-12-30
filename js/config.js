@@ -85,11 +85,17 @@ export const PET_CHOICES = {
   cat: { name: '猫', type: 'animal' },
   dog: { name: '犬', type: 'animal' },
   horse: { name: '馬', type: 'animal' },
-  rabbit: { name: 'うさぎ', type: 'animal' },
-  turtle: { name: 'カメ', type: 'animal' },
-  owl: { name: 'フクロウ', type: 'animal' },
+  // book: true の絵は、図鑑に届くまで選べない
+  rabbit: { name: 'うさぎ', type: 'animal', book: true },
+  turtle: { name: 'カメ', type: 'animal', book: true },
+  owl: { name: 'フクロウ', type: 'animal', book: true },
+  panda: { name: 'パンダ', type: 'animal', book: true },
+  penguin: { name: 'ペンギン', type: 'animal', book: true },
+  hedgehog: { name: 'ハリネズミ', type: 'animal', book: true },
   flower: { name: '花', type: 'flower' },
 };
+
+export const BOOK_PETS = Object.keys(PET_CHOICES).filter((petId) => PET_CHOICES[petId].book);
 
 // まだ選んでいないときの組み合わせ
 export const DEFAULT_PETS = { reading: 'cat', workout: 'dog', custom1: 'horse', custom2: 'flower' };
