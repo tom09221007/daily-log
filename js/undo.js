@@ -14,7 +14,11 @@ function hideUndo() {
 // restore は「元に戻す」を押したときに呼ぶ。戻せるのは最後に消した1件だけ
 export function showUndo(restore) {
   clearTimeout(timer);
-  document.getElementById('undo').hidden = false;
+  const bar = document.getElementById('undo');
+  // 続けて消したときも動きがもう一度出るように、いったん隠して画面に反映させてから出す
+  bar.hidden = true;
+  void bar.offsetWidth;
+  bar.hidden = false;
   document.getElementById('undo-button').onclick = () => {
     hideUndo();
     restore();

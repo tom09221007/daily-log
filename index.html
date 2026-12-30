@@ -170,10 +170,12 @@
     </section>
 
     <section class="card learning">
-      <h3><svg class="doodle" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z M14 6l4 4"/></svg>学び</h3>
+      <div class="title-row">
+        <h3><svg class="doodle" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z M14 6l4 4"/></svg>学び</h3>
+        <button type="button" id="learning-open-list" class="button quiet open-list" aria-label="学びの一覧を見る" data-open-list hidden>一覧を見る ›</button>
+      </div>
       <ul id="learning-list" class="list"></ul>
       <p id="learning-empty" class="empty">まだありません</p>
-      <button type="button" id="learning-open-list" class="button" data-open-list hidden>学びの一覧を見る</button>
       <div id="learning-sources" class="choices sources" role="group" aria-label="何からの学びか"></div>
       <form id="learning-form" class="add-form">
         <input type="text" id="learning-input" aria-label="新しい学び" placeholder="学びを1行で" autocomplete="off">
