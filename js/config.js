@@ -82,6 +82,9 @@ export const PET_CHOICES = {
   cat: { name: '猫', type: 'animal' },
   dog: { name: '犬', type: 'animal' },
   horse: { name: '馬', type: 'animal' },
+  rabbit: { name: 'うさぎ', type: 'animal' },
+  turtle: { name: 'カメ', type: 'animal' },
+  owl: { name: 'フクロウ', type: 'animal' },
   flower: { name: '花', type: 'flower' },
 };
 

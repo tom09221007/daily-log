@@ -649,6 +649,7 @@ input::placeholder { color: var(--sub); }
 .pet-line.thin { stroke-width: 2.4; }
 .pet-cut { fill: none; stroke: var(--bg); stroke-width: 2.4; }
 .pet-eye { fill: var(--bg); stroke: none; }
+.pet-beak { fill: #e0921c; stroke: none; }
 .pet-ball, .pet-heart, .pet-accent { fill: var(--sun); stroke: none; }
 
 /* 設定の、絵を選ぶボタン。4つを横に並べる */
