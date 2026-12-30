@@ -716,7 +716,7 @@ input::placeholder { color: var(--sub); }
   background: repeating-linear-gradient(transparent 0 31px, color-mix(in srgb, var(--line) 55%, transparent) 31px 32px), var(--bg);
   font-family: 'Yu Mincho', 'Noto Serif CJK JP', serif;
   font-weight: bold;
-  animation: splash-out 0.3s 1.2s forwards;
+  animation: splash-out 0.3s 2.5s forwards; /* 2.5s の数字を変えると、見せる長さが変わる */
 }
 .splash p { margin: 0; }
 #splash-name { width: fit-content; font-size: min(2.6rem, 8vw); white-space: nowrap; background: linear-gradient(transparent 58%, var(--marker) 58% 92%, transparent 92%); }
