@@ -12,8 +12,11 @@
 </head>
 <body>
   <div class="splash" aria-hidden="true">
-    <p id="splash-name"></p>
-    <p id="splash-date"></p>
+    <div class="splash-label">
+      <p id="splash-name"></p>
+      <p id="splash-date"></p>
+      <span class="splash-seal">済</span>
+    </div>
   </div>
   <!-- はんこのかすれ。display:none にすると効かないので、大きさ0で置く -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="3.5"/></filter></svg>
