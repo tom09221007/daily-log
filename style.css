@@ -525,6 +525,10 @@ input::placeholder { color: var(--sub); }
 .header .button.gear { display: flex; align-items: center; justify-content: center; width: 48px; padding: 0; }
 .gear svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
 
+/* 設定を閉じる×。歯車と同じ右上に置き、開くと閉じるを同じ場所で押せるようにする */
+.button.close { display: flex; align-items: center; justify-content: center; width: 48px; margin-left: auto; padding: 0; border-color: transparent; color: var(--sub); }
+.close svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
 /* ---------- 最初の説明 ---------- */
 
 .button.wide { width: 100%; }
