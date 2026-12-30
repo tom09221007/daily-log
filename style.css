@@ -852,6 +852,9 @@ input::placeholder { color: var(--sub); }
 @keyframes stamp-shake { 25% { translate: -6px 4px; } 50% { translate: 6px -3px; } 75% { translate: -3px -2px; } }
 
 /* 紙吹雪。上から下まで落ちる。下の画面は押せるままにする */
+/* 花びら・星・ハート・風船を置く箱。下の画面は押せるままにする */
+.effects { position: fixed; inset: 0; z-index: 30; overflow: hidden; pointer-events: none; }
+.effects span { position: absolute; }
 .confetti { position: fixed; inset: 0; z-index: 30; overflow: hidden; pointer-events: none; }
 .confetti i { position: absolute; top: -20px; width: 8px; height: 13px; background: #c0392b; animation: confetti-fall 2.2s ease-in both; }
 .confetti i:nth-child(4n+1) { background: #2b6cb0; }

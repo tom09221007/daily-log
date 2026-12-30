@@ -13,7 +13,7 @@ import { renderPet } from './view-pet.js';
 import { ITEM_COLORS, ITEM_ICONS, MAX_CUSTOM_ITEMS } from './config.js';
 import { setIcon } from './icons.js';
 import { showUndo } from './undo.js';
-import { rainConfetti, showMilestone, showArrival } from './celebrate.js';
+import { celebratePress, showMilestone, showArrival } from './celebrate.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -151,7 +151,7 @@ function toggleRecord(config) {
         const name = config.slot ? itemAt(data, config.slot).name : config.seal;
         showMilestone(name, milestone);
       } else {
-        rainConfetti();
+        celebratePress($(`${config.kind}-toggle`), $(`${config.kind}-pet`));
       }
       return;
     }
