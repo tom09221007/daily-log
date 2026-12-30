@@ -3,6 +3,7 @@
 :root {
   color-scheme: light; /* 入力欄などブラウザ標準の部品の明るさ */
   --bg: #fdfcf7;
+  --bar: #e8eef7;       /* 下の列。薄い青で本文と区別する */
   --ink: #33405c;       /* 文字と、ボタンの線 */
   --sub: #5f6880;
   --line: #c3cade;      /* 区切りの点線 */
@@ -35,6 +36,7 @@
   --seal: #f09a86;
   color-scheme: dark;
   --bg: #1f2433;
+  --bar: #2a3044;       /* 背景より少し明るくして、境目を分かりやすくする */
   --ink: #e9e7dc;
   --sub: #a9aec0;
   --line: #485170;
@@ -110,7 +112,7 @@ h3 {
 
 .date-nav { margin: 4px 0 8px; }
 
-/* 下まで送っても×をすぐ押せるように、見出しの列は上に固定する */
+/* 下まで送っても、何の画面か分かるように、見出しの列は上に固定する */
 .list-head {
   position: sticky;
   top: 0;
@@ -132,7 +134,7 @@ h3 {
   max-width: 520px;
   margin: 0 auto;
   padding: 8px 20px 12px; /* 下は、画面下をなぞる操作と間違えないように少し広く */
-  background: var(--bg);
+  background: var(--bar);
   box-shadow: 0 -6px 8px -4px rgb(0 0 0 / 0.2);
 }
 :root[data-theme="dark"] .header { box-shadow: 0 -6px 8px -4px rgb(0 0 0 / 0.6); }
@@ -601,7 +603,7 @@ input::placeholder { color: var(--sub); }
 .header .button.gear, .header .open-book { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 48px; min-height: 48px; padding: 0; border: 0; background: none; color: var(--sub); font-family: inherit; font-size: 0.7rem; font-weight: 300; line-height: 1.2; }
 .gear svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; }
 
-/* 設定を閉じる×。歯車と同じ右上に置き、開くと閉じるを同じ場所で押せるようにする */
+/* 閉じる×の形。置く場所は、下の .list-head のところで決める */
 .button.close { display: flex; align-items: center; justify-content: center; width: 48px; margin-left: auto; padding: 0; border-color: transparent; color: var(--sub); }
 .close svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 
@@ -659,7 +661,7 @@ input::placeholder { color: var(--sub); }
   transform: rotate(-5deg);
 }
 
-/* 設定の左上の若葉マーク（使い方）。×とは反対の端に置く */
+/* 設定の若葉マーク（使い方） */
 .button.help { margin: 0; }
 
 /* ---------- 項目のリンク ---------- */
@@ -945,6 +947,17 @@ body { overflow-x: clip; } /* 画面がすべる間に、横スクロールが�
 /* ---------- 学びの一覧 ---------- */
 
 .list-head { display: flex; align-items: center; justify-content: space-between; }
+/* 設定の見出しの列は、ボタンを下に出すと空になるので、固定しない */
+.list-head:not(:has(h2)) { position: static; padding: 0; box-shadow: none; }
+
+/* 閉じる×は、左右どちらの手でも押せるように、下の真ん中に置く */
+.list-head::after { content: ''; position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; max-width: 520px; height: 80px; margin: 0 auto; background: var(--bar); box-shadow: 0 -6px 8px -4px rgb(0 0 0 / 0.2); }
+:root[data-theme="dark"] .list-head::after { box-shadow: 0 -6px 8px -4px rgb(0 0 0 / 0.6); }
+.list-head .button.close { position: fixed; bottom: 12px; left: calc(50% - 32px); z-index: 6; flex-direction: column; width: 64px; min-height: 56px; margin: 0; border: 0; background: none; font-family: inherit; font-size: 0.7rem; font-weight: 300; line-height: 1.2; }
+/* 若葉マークは左端に置く。広い画面でも、列の幅からはみ出さないようにする */
+.list-head .button.help { left: calc(max(50% - 260px, 0px) + 12px); }
+.list-head .button.theme { left: auto; right: calc(max(50% - 260px, 0px) + 12px); }
+.list-head .button svg { width: 24px; height: 24px; } /* 3つのボタンの絵と文字の高さをそろえる */
 #list-view h3 { border-left: 5px solid var(--accent); padding-left: 8px; margin-top: 16px; }
 #list-view li { padding: 10px 0; border-bottom: 1.5px dashed var(--line); }
 #list-view li p { margin: 0; }

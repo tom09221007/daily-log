@@ -70,11 +70,13 @@ async function importBackup(input) {
 }
 
 // 選んでいる方に ✓ を付ける（色だけで伝えないため）
-function renderThemeChoices() {
-  for (const button of document.querySelectorAll('[data-theme-choice]')) {
-    const selected = button.dataset.themeChoice === getTheme();
-    button.setAttribute('aria-pressed', String(selected));
-  }
+// 押すとどうなるかを、絵と言葉で出す（明るいときは月、暗いときは太陽）
+function renderThemeToggle() {
+  const dark = getTheme() === 'dark';
+  const label = dark ? '明るくする' : '暗くする';
+  const toggle = document.getElementById('theme-toggle');
+  setIcon(toggle, dark ? 'sun' : 'moon', label);
+  toggle.append(label);
 }
 
 // ---------- 表示する記録 ----------
@@ -435,13 +437,11 @@ export function initSettingsView(tools) {
     button.addEventListener('click', () => toggleHidden(button.dataset.recordKind));
   }
 
-  for (const button of document.querySelectorAll('[data-theme-choice]')) {
-    button.addEventListener('click', () => {
-      setTheme(button.dataset.themeChoice);
-      renderThemeChoices();
-    });
-  }
-  renderThemeChoices();
+  document.getElementById('theme-toggle').addEventListener('click', () => {
+    setTheme(getTheme() === 'dark' ? 'light' : 'dark');
+    renderThemeToggle();
+  });
+  renderThemeToggle();
 
   app = tools;
   $('export').addEventListener('click', exportBackup);

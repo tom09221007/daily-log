@@ -50,7 +50,7 @@
     <!-- 設定から開いたときだけ出す -->
     <div id="guide-head" class="list-head" hidden>
       <h2>使い方</h2>
-      <button type="button" id="back-guide" class="button close" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button type="button" id="back-guide" class="button close" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>閉じる</button>
     </div>
     <section class="card">
       <p class="pitch">今日を、<br>ひとつ積み上げる。</p>
@@ -209,7 +209,7 @@
   <main id="list-view" hidden>
     <div class="list-head">
       <h2>学びの一覧</h2>
-      <button type="button" id="close-list" class="button close" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button type="button" id="close-list" class="button close" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>閉じる</button>
     </div>
     <p id="list-count" class="sub"></p>
     <div id="list-months"></div>
@@ -218,7 +218,7 @@
   <main id="book-view" hidden>
     <div class="list-head">
       <h2>図鑑</h2>
-      <button type="button" id="close-book" class="button close" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button type="button" id="close-book" class="button close" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>閉じる</button>
     </div>
     <p id="book-count" class="sub"></p>
     <ul id="book-list" class="book"></ul>
@@ -262,17 +262,11 @@
 
   <main id="settings-view" hidden>
     <div class="list-head">
-      <button type="button" id="open-guide" class="button close help" aria-label="使い方"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7L5 3v11l7 7z" style="fill:#e8c22e;stroke:none"/><path d="M12 7l7-4v11l-7 7z" style="fill:#38845a;stroke:none"/></svg></button>
-      <button type="button" id="close-settings" class="button close" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button type="button" id="open-guide" class="button close help" aria-label="使い方"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7L5 3v11l7 7z" style="fill:#e8c22e;stroke:none"/><path d="M12 7l7-4v11l-7 7z" style="fill:#38845a;stroke:none"/></svg>使い方</button>
+      <button type="button" id="close-settings" class="button close" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>閉じる</button>
+      <!-- 絵と言葉は、今の明るさに合わせて view-settings.js が入れる -->
+      <button type="button" id="theme-toggle" class="button close theme"></button>
     </div>
-
-    <section class="card">
-      <h3>画面の明るさ</h3>
-      <div class="choices">
-        <button type="button" class="button" data-theme-choice="dark">暗い</button>
-        <button type="button" class="button" data-theme-choice="light">明るい</button>
-      </div>
-    </section>
 
     <section class="card">
       <h3>表示する記録</h3>
