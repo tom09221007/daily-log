@@ -55,7 +55,7 @@
     <section class="card">
       <p class="pitch">今日を、<br>ひとつ積み上げる。</p>
       <p>続けたいことを、習慣にしてみませんか？<br>まずは読書と運動から。自分の目標も追加できます。</p>
-      <p><strong>続けやすい</strong><br>ワンタップで記録。<br>記録するたびに、積み重ねが目に見える。だから、また続けたくなります。</p>
+      <p><strong>続けやすい</strong><br>ワンタップで記録。<br>記録するたびに、積み重ねが目に見える。だから、また続けたくなります。<br>左右になぞると、前後の日・週・月に移れます。</p>
       <p><strong>忘れない</strong><br>しばらくやっていないことや、今日やることに、開くだけで気づけます。</p>
       <p><strong>身になる</strong><br>学んだことを残して、あとから何度でも振り返れます。</p>
       <p>まずは今日の分を、ひとつ記録してみませんか？</p>
@@ -261,7 +261,10 @@
   </main>
 
   <main id="settings-view" hidden>
-    <button type="button" id="close-settings" class="button close" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="list-head">
+      <button type="button" id="open-guide" class="button close help" aria-label="使い方"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7L5 3v11l7 7z" style="fill:#e8c22e;stroke:none"/><path d="M12 7l7-4v11l-7 7z" style="fill:#38845a;stroke:none"/></svg></button>
+      <button type="button" id="close-settings" class="button close" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
 
     <section class="card">
       <h3>画面の明るさ</h3>
@@ -343,10 +346,6 @@
     <section class="card">
       <h3>データの保護</h3>
       <p id="persist-status"></p>
-    </section>
-
-    <section class="card">
-      <button type="button" id="open-guide" class="button memo">はじめての方へ：このアプリでできること</button>
     </section>
 
     <p id="settings-message" class="notice" role="status" hidden></p>

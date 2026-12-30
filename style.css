@@ -109,6 +109,22 @@ h3 {
 }
 
 .date-nav { margin: 4px 0 8px; }
+
+/* 下まで送っても、切り替えや×をすぐ押せるように、上の列は固定する */
+.header,
+.list-head {
+  position: sticky;
+  top: 0;
+  z-index: 5; /* はんこや絵より手前。紙吹雪やタイトル画面よりは奥 */
+  margin: 0 -20px; /* body の左右の余白の分だけ広げて、影を画面の端まで出す */
+  padding: 4px 20px;
+  background: var(--bg);
+  box-shadow: 0 6px 8px -4px rgb(0 0 0 / 0.2); /* 固定している部分の境目 */
+}
+:root[data-theme="dark"] .header,
+:root[data-theme="dark"] .list-head { box-shadow: 0 6px 8px -4px rgb(0 0 0 / 0.6); }
+/* 設定などを開いている間の上の列は空なので、固定しない */
+.header:has(#tabs[hidden]) { position: static; box-shadow: none !important; }
 .header .choices { flex: 1; }
 .header .open-book { margin-left: auto; }
 
@@ -627,14 +643,8 @@ input::placeholder { color: var(--sub); }
   transform: rotate(-5deg);
 }
 
-/* 設定の「使い方」は薄い青のメモ風。背景の色と混ぜて、暗い画面でも文字が読めるようにする */
-#settings-view .button.memo {
-  width: 100%;
-  border: 0;
-  background: color-mix(in srgb, var(--sat) 12%, var(--bg));
-  text-align: left;
-  white-space: normal;
-}
+/* 設定の左上の若葉マーク（使い方）。×とは反対の端に置く */
+.button.help { margin: 0; }
 
 /* ---------- 項目のリンク ---------- */
 

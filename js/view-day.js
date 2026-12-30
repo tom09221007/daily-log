@@ -224,10 +224,12 @@ export function resetDayInputs() {
 // ---------- 直す（TODOと学びで共通） ----------
 
 function editButton(item) {
-  const edit = button('', () => {
+  const edit = button('', async () => {
     editingId = item.id;
     editingText = item.text;
-    app.refresh();
+    await app.refresh();
+    // すぐ打てるように、描き直した後の入力欄にカーソルを移す
+    document.querySelector('#day-view .add-form input[aria-label$="直す"]')?.focus();
   }, 'button quiet');
   return setIcon(edit, 'pencil', '直す');
 }
