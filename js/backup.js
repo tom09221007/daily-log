@@ -1,7 +1,7 @@
 // バックアップファイルの作成と、読み込むときの中身の確認。
 // 保存（IndexedDB）には触らない。確認がすべて通ってから保存するため。
 
-import { SCHEMA_VERSION, ITEM_COLORS, ITEM_ICONS } from './config.js';
+import { SCHEMA_VERSION, ITEM_COLORS, ITEM_ICONS, PET_CHOICES } from './config.js';
 import { checkItemInput } from './rules.js';
 import { isDateString } from './date.js';
 
@@ -13,6 +13,7 @@ const isOptionalDate = (value) => value === null || isDateString(value);
 const isMinutes = (value) => value === null || (Number.isFinite(value) && value >= 0);
 // 古いファイルにはない項目なので、無くてもよい
 const isOptionalFlag = (value) => value === undefined || typeof value === 'boolean';
+const isOptionalPet = (value) => value === undefined || (isText(value) && Object.hasOwn(PET_CHOICES, value));
 const isSlot = (value) => value === 1 || value === 2;
 const isNumber = (value) => Number.isFinite(value);
 // Object.hasOwn を使うと、'toString' のような元からある名前を通さない
@@ -28,6 +29,8 @@ const SHAPES = {
   settings: {
     id: isText, lastBackupDate: isOptionalDate,
     hideReading: isOptionalFlag, hideWorkout: isOptionalFlag,
+    petReading: isOptionalPet, petWorkout: isOptionalPet,
+    petCustom1: isOptionalPet, petCustom2: isOptionalPet,
   },
   customItems: {
     id: isText, slot: isSlot, name: isText, color: isColor, icon: isIcon,

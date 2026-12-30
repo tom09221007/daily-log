@@ -4,8 +4,9 @@ import { loadAll, save, replaceAll, removeCustomItem } from './db.js';
 import { formatDate, todayString } from './date.js';
 import { createBackupText, parseBackupText } from './backup.js';
 import { getTheme, setTheme } from './theme.js';
-import { checkItemInput, freeSlot, sortBySlot, mainSettings } from './rules.js';
-import { ITEM_COLORS, ITEM_ICONS, MAX_NAME_LENGTH } from './config.js';
+import { checkItemInput, freeSlot, sortBySlot, mainSettings, petOf, petSettingKey } from './rules.js';
+import { ITEM_COLORS, ITEM_ICONS, MAX_NAME_LENGTH, PET_CHOICES } from './config.js';
+import { petIcon } from './pet-art.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -90,6 +91,63 @@ function renderRecordChoices(data) {
     button.textContent = `${button.dataset.name}：${shown ? '表示' : '隠す'}`;
     button.setAttribute('aria-pressed', String(shown));
   }
+}
+
+// ---------- 項目の絵 ----------
+
+function choosePet(kind, petId) {
+  app.run(async () => {
+    const settings = mainSettings(await loadAll());
+    await save('settings', { ...settings, [petSettingKey(kind)]: petId });
+  });
+}
+
+function petButton(kind, petId, selected) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'button pet-choice';
+  button.setAttribute('aria-pressed', String(selected));
+  button.addEventListener('click', () => choosePet(kind, petId));
+
+  const picture = document.createElementNS(SVG_NS, 'svg');
+  picture.setAttribute('viewBox', '0 0 128 110');
+  picture.setAttribute('class', 'pet-icon');
+  picture.setAttribute('aria-hidden', 'true');
+  picture.innerHTML = petIcon(petId); // pet-art.js に書いた決まった形だけが入る
+
+  // 選んでいるものは、色だけでなく ✓ でも伝える
+  const name = document.createElement('span');
+  name.textContent = `${selected ? '✓ ' : ''}${PET_CHOICES[petId].name}`;
+
+  button.append(picture, name);
+  return button;
+}
+
+function renderPetChoices(data) {
+  const rows = [
+    { kind: 'reading', name: '読書' },
+    { kind: 'workout', name: '運動' },
+    ...sortBySlot(data.customItems).map((item) => ({ kind: `custom${item.slot}`, name: item.name })),
+  ];
+
+  const groups = rows.map(({ kind, name }) => {
+    const group = document.createElement('div');
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', `${name}の絵`);
+
+    const title = document.createElement('p');
+    title.className = 'pet-title';
+    title.textContent = name;
+
+    const buttons = document.createElement('div');
+    buttons.className = 'pet-choices';
+    const current = petOf(data, kind);
+    buttons.append(...Object.keys(PET_CHOICES).map((petId) => petButton(kind, petId, petId === current)));
+
+    group.append(title, buttons);
+    return group;
+  });
+  $('pet-choices').replaceChildren(...groups);
 }
 
 // ---------- 自分の項目 ----------
@@ -227,6 +285,7 @@ export function clearSettingsMessage() {
 export function renderSettingsView(data, { persisted }) {
   renderRecordChoices(data);
   renderItems(data.customItems);
+  renderPetChoices(data);
 
   const lastDate = data.settings[0]?.lastBackupDate;
   $('last-backup').textContent = lastDate

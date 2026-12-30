@@ -6,7 +6,7 @@ import { loadAll, save, remove } from './db.js';
 import { addDays, formatDate } from './date.js';
 import {
   daysSince, sinceLabel, sinceLevel, levelByLimits, todosForDay,
-  collectLearnings, pickPastLearning, shouldRemindBackup, firstRecordDate, hiddenRecordKinds,
+  collectLearnings, pickPastLearning, shouldRemindBackup, firstRecordDate, hiddenRecordKinds, petOf,
 } from './rules.js';
 import { renderPet } from './view-pet.js';
 import { ITEM_COLORS, ITEM_ICONS, MAX_CUSTOM_ITEMS } from './config.js';
@@ -218,7 +218,7 @@ function renderRecord(config, data, selectedDate, today) {
   since.className = `since ${level}`;
   since.textContent = [sinceLabel(days), LEVEL_WORDS[level]].filter(Boolean).join('・');
 
-  renderPet(config.kind, config.recordsOf(data), today);
+  renderPet(config.kind, petOf(data, config.kind), config.recordsOf(data), today);
 
   const record = config.recordsOf(data).find((item) => item.date === selectedDate);
   const toggle = $(`${config.kind}-toggle`);

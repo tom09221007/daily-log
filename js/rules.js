@@ -4,7 +4,7 @@
 import { diffDays } from './date.js';
 import {
   SINCE_LIMITS, BACKUP_REMIND_DAYS, PAST_LEARNING_MIN_DAYS,
-  MAX_CUSTOM_ITEMS, MAX_NAME_LENGTH, GROWTH_STEPS, GROWTH_WORDS,
+  MAX_CUSTOM_ITEMS, MAX_NAME_LENGTH, GROWTH_STEPS, GROWTH_WORDS, DEFAULT_PETS,
 } from './config.js';
 
 // 最後に記録した日から今日まで何日か。記録がなければ null
@@ -146,6 +146,16 @@ export function hiddenRecordKinds(data) {
   if (settings.hideReading) hidden.add('reading');
   if (settings.hideWorkout) hidden.add('workout');
   return hidden;
+}
+
+// 設定に保存するときの名前。'reading' なら 'petReading'
+export function petSettingKey(kind) {
+  return `pet${kind[0].toUpperCase()}${kind.slice(1)}`;
+}
+
+// その欄で使う絵。選んでいなければ、最初の組み合わせ
+export function petOf(data, kind) {
+  return mainSettings(data)[petSettingKey(kind)] ?? DEFAULT_PETS[kind];
 }
 
 // 育つ絵のための、その項目の今月の記録の数

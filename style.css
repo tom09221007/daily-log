@@ -470,56 +470,79 @@ input::placeholder { color: var(--sub); }
 
 /* ---------- 育つ絵 ---------- */
 
-.pet-parts { position: absolute; width: 0; height: 0; }
-
 .since-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
 .since-row .since { flex: 1; min-width: 0; }
 .growth { margin: 0 0 8px; text-align: right; }
 
 /* ぬりつぶし。重なる部分は、背景の色の細い線で分ける */
-.pet {
-  width: 104px;
-  height: 94px;
-  flex: none;
-  overflow: visible;
+.pet, .pet-icon {
   fill: var(--animal);
   stroke: var(--bg);
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.pet-line { fill: none; stroke: var(--animal); stroke-width: 4.5; }
+.pet { width: 128px; height: 105px; flex: none; }
+.pet-line { fill: none; stroke: var(--animal); stroke-width: 4; }
 .pet-line.thin { stroke-width: 2.4; }
-.pet-closed { fill: none; stroke: var(--bg); stroke-width: 2.4; }
+.pet-cut { fill: none; stroke: var(--bg); stroke-width: 2.4; }
 .pet-eye { fill: var(--bg); stroke: none; }
-.pet-ribbon { fill: var(--sun); }
-.pet-crown { fill: var(--marker); stroke: var(--green); stroke-width: 2.4; }
+.pet-ball, .pet-heart, .pet-accent { fill: var(--sun); stroke: none; }
 
-/* 段階：0は眠っている、1は起きた（小さい）、2で大きく、3でリボン、4で花かんむり */
-.pet-awake, .pet-ribbon, .pet-crown { display: none; }
-.pet:not([data-stage="0"]) .pet-awake { display: inline; }
-.pet:not([data-stage="0"]) .pet-sleep { display: none; }
-.pet[data-pet="animal"][data-stage="1"] .pet-size { transform: scale(0.7); }
-.pet[data-stage="3"] .pet-ribbon, .pet[data-stage="4"] .pet-ribbon { display: inline; }
-.pet[data-stage="4"] .pet-crown { display: inline; }
+/* 設定の、絵を選ぶボタン。4つを横に並べる */
+.pet-title { margin: 8px 0 4px; }
+.pet-choices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.pet-choice { display: flex; flex-direction: column; align-items: center; padding: 4px; }
+.pet-choice[aria-pressed="true"] { border: 2px solid var(--caret); font-weight: bold; }
+.pet-icon { width: 100%; max-width: 56px; height: 44px; }
 
-/* 花：0は土だけ */
-.pet .from-1, .pet .from-2, .pet .from-4, .pet .only-3 { display: none; }
-.pet:not([data-stage="0"]) .from-1 { display: inline; }
-.pet[data-stage="2"] .from-2, .pet[data-stage="3"] .from-2, .pet[data-stage="4"] .from-2 { display: inline; }
-.pet[data-stage="3"] .only-3 { display: inline; }
-.pet[data-stage="4"] .from-4 { display: inline; }
+/* ---------- 絵の動き ---------- */
 
-/* ふだんはゆっくり揺れて、記録が増えた瞬間はぴょこんと伸びる */
-.pet-size, .pet-sleep { transform-origin: 60px 102px; transform-box: view-box; }
-.pet .pet-awake { transform-origin: 60px 102px; animation: breathe 3s ease-in-out infinite; }
-.pet-sleep { animation: breathe 4s ease-in-out infinite; }
+.pet-breathe { animation: breathe 4s ease-in-out infinite; transform-origin: 64px 103px; }
+.pet-tail { animation: wag 0.6s ease-in-out infinite; }
+.pet-chase { animation: chase 2.4s ease-in-out infinite; }
+.pet-ball { animation: ball 2.4s ease-in-out infinite; }
+.pet-hop { animation: hop 1.2s ease-in-out infinite; transform-origin: 64px 102px; }
+.pet-rear { animation: rear 1.2s ease-in-out infinite; transform-origin: 96px 102px; }
+.pet-heart { animation: heart 1.8s ease-out infinite; }
+.pet-heart.later { animation-delay: -0.9s; }
+.pet-walk { animation: walk 3.2s ease-in-out infinite; }
+.pet-sway { animation: sway 3s ease-in-out infinite; transform-origin: 60px 102px; }
+.pet-fly { animation: fly 5s ease-in-out infinite; }
+.pet-flap { animation: flap 0.35s ease-in-out infinite; transform-origin: 0 0; }
+/* 記録が増えた瞬間は、ぴょこんと伸びる */
 .pet.pop { animation: pop 0.6s ease-out; transform-origin: 50% 100%; }
 
-@keyframes breathe {
-  0%, 100% { transform: scale(1, 1); }
-  50% { transform: scale(1.02, 0.96); }
+@keyframes breathe { 50% { transform: scale(1.01, 1.035); } }
+@keyframes wag { 0%, 100% { transform: rotate(-13deg); } 50% { transform: rotate(14deg); } }
+@keyframes chase { 0%, 100% { transform: translateX(2px); } 45%, 60% { transform: translateX(-12px); } }
+@keyframes ball {
+  0%, 45% { transform: translate(0, 0); }
+  58% { transform: translate(-4px, -38px); }
+  72% { transform: translate(-6px, 0); }
+  84% { transform: translate(-3px, -14px); }
+  100% { transform: translate(0, 0); }
 }
+@keyframes hop {
+  0%, 100% { transform: translateY(0) scale(1.04, 0.94); }
+  45% { transform: translateY(-13px) rotate(5deg); }
+}
+@keyframes rear {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  45% { transform: translateY(-8px) rotate(10deg); }
+}
+@keyframes heart {
+  0% { transform: translateY(10px); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(-16px); opacity: 0; }
+}
+@keyframes walk { 50% { transform: translateX(-12px); } }
+@keyframes sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes fly {
+  33% { transform: translate(-4px, 26px); }
+  66% { transform: translate(10px, 10px); }
+}
+@keyframes flap { 50% { transform: scaleX(0.45); } }
 @keyframes pop {
   0%, 100% { transform: scale(1); }
   40% { transform: scale(1.15, 1.25); }
@@ -528,5 +551,5 @@ input::placeholder { color: var(--sub); }
 
 /* スマホで「動きを減らす」にしているときは止める */
 @media (prefers-reduced-motion: reduce) {
-  .pet, .pet-awake, .pet-sleep, .pet.pop, .pet .pet-awake { animation: none; }
+  .pet, .pet * { animation: none !important; }
 }

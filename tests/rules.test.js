@@ -257,7 +257,8 @@ test('絵は 0・1・3・5・10回で育つ', () => {
 
 test('絵の下の言葉は、次の段階まであと何回かを出す', () => {
   assert.equal(growthMessage('animal', 0), '今月 0回・あと1回でおきる');
-  assert.equal(growthMessage('animal', 4), '今月 4回・あと1回でリボン');
+  assert.equal(growthMessage('animal', 4), '今月 4回・あと1回でハート');
+  assert.equal(growthMessage('animal', 10), '今月 10回・仲間がそろいました');
   assert.equal(growthMessage('flower', 4), '今月 4回・あと1回でつぼみ');
   assert.equal(growthMessage('flower', 10), '今月 10回・花が咲きました');
 });

@@ -46,6 +46,17 @@ export const GROWTH_STEPS = [0, 1, 3, 5, 10];
 
 // 「あと〇回で△△」の呼び方と、いちばん育ったときの言葉
 export const GROWTH_WORDS = {
-  animal: { next: ['', 'おきる', '大きくなる', 'リボン', '花かんむり'], done: '花かんむりです' },
+  animal: { next: ['', 'おきる', 'ボール遊び', 'ハート', '仲間'], done: '仲間がそろいました' },
   flower: { next: ['', '芽', '葉', 'つぼみ', '花'], done: '花が咲きました' },
 };
+
+// 選べる絵。type は、上のどちらの呼び方を使うか
+export const PET_CHOICES = {
+  cat: { name: '猫', type: 'animal' },
+  dog: { name: '犬', type: 'animal' },
+  horse: { name: '馬', type: 'animal' },
+  flower: { name: '花', type: 'flower' },
+};
+
+// まだ選んでいないときの組み合わせ
+export const DEFAULT_PETS = { reading: 'cat', workout: 'dog', custom1: 'horse', custom2: 'flower' };

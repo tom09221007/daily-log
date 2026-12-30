@@ -20,6 +20,7 @@ const FILES = [
   './js/date.js',
   './js/db.js',
   './js/marks.js',
+  './js/pet-art.js',
   './js/rules.js',
   './js/theme.js',
   './js/view-day.js',
