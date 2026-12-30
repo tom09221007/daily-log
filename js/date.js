@@ -113,3 +113,11 @@ export function formatShortDate(dateString) {
   const [, month, day] = dateString.split('-').map(Number);
   return `${month}/${day}`;
 }
+
+// 土曜なら 'sat'、日曜なら 'sun'、平日は空の文字（色を分けるために使う）
+export function weekendOf(dateString) {
+  const day = new Date(toUtcTime(dateString)).getUTCDay();
+  if (day === 6) return 'sat';
+  if (day === 0) return 'sun';
+  return '';
+}

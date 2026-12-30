@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   toDateString, addDays, diffDays, formatDate, isDateString,
-  weekDays, formatShortDate, monthOf, addMonths, formatMonth, monthDays,
+  weekDays, formatShortDate, weekendOf, monthOf, addMonths, formatMonth, monthDays,
 } from '../js/date.js';
 
 test('日本時間の0時ちょうどで次の日になる', () => {
@@ -73,4 +73,10 @@ test('週は月曜始まりで、月や年をまたいで7日分になる', () =
 
 test('週の画面で使う短い日付', () => {
   assert.equal(formatShortDate('2027-01-03'), '1/3');
+});
+
+test('土曜と日曜を見分ける', () => {
+  assert.equal(weekendOf('2027-01-01'), ''); // 金曜
+  assert.equal(weekendOf('2027-01-02'), 'sat');
+  assert.equal(weekendOf('2027-01-03'), 'sun');
 });

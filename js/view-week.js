@@ -1,7 +1,7 @@
 // 「週」画面の表示と操作。
 // 「日ごと」（1日を1枚にする）と「表」（印を横に並べる）を切り替えられる。
 
-import { weekDays, addDays, formatDate, formatShortDate } from './date.js';
+import { weekDays, addDays, formatDate, formatShortDate, weekendOf } from './date.js';
 import { marksByDate, dayLines, countByKind } from './rules.js';
 import { markElement, markSlots } from './marks.js';
 
@@ -52,7 +52,7 @@ function dayCard(date, marks, lines, today, onSelect) {
     icons.append(icon);
   }
   const head = block('week-head');
-  head.append(span('', heading(date, today)), icons);
+  head.append(span(weekendOf(date), heading(date, today)), icons);
   card.append(head, ...lines.map((line) => block('week-line', `${line.label}：${line.text}`)));
   return card;
 }
