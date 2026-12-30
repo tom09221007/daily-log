@@ -368,6 +368,8 @@ input::placeholder { color: var(--sub); }
 #todo-form .button { border-color: transparent; }
 .learning .button { border-radius: 10px; } /* 四隅が同じ角丸 */
 
+#settings-view .button { border-radius: 10px; } /* 四隅が同じ角丸 */
+
 .past p { margin: 0; }
 
 .sub,

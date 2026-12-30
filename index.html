@@ -223,17 +223,6 @@
     </section>
 
     <section class="card">
-      <h3>項目の絵</h3>
-      <p class="sub">「日」画面で育つ絵を、項目ごとに選べます。</p>
-      <div id="pet-choices"></div>
-    </section>
-
-    <section class="card">
-      <h3>使い方</h3>
-      <button type="button" id="open-guide" class="button">最初の説明を見る</button>
-    </section>
-
-    <section class="card">
       <h3>自分の項目</h3>
       <ul id="item-list" class="list"></ul>
       <p id="item-error" class="error" role="alert" hidden></p>
@@ -252,6 +241,12 @@
         </label>
         <button type="submit" class="button primary">項目を追加</button>
       </form>
+    </section>
+
+    <section class="card">
+      <h3>項目の絵</h3>
+      <p class="sub">「日」画面で育つ絵を、項目ごとに選べます。</p>
+      <div id="pet-choices"></div>
     </section>
 
     <section class="card">
@@ -274,11 +269,6 @@
     </section>
 
     <section class="card">
-      <h3>データの保護</h3>
-      <p id="persist-status"></p>
-    </section>
-
-    <section class="card">
       <h3>バックアップ</h3>
       <p id="last-backup"></p>
       <button type="button" id="export" class="button primary">ファイルに書き出す</button>
@@ -290,6 +280,16 @@
       <label class="button file-label">ファイルを選ぶ
         <input type="file" id="import" accept=".json,application/json">
       </label>
+    </section>
+
+    <section class="card">
+      <h3>データの保護</h3>
+      <p id="persist-status"></p>
+    </section>
+
+    <section class="card">
+      <h3>使い方</h3>
+      <button type="button" id="open-guide" class="button">最初の説明を見る</button>
     </section>
 
     <p id="settings-message" class="notice" role="status" hidden></p>
