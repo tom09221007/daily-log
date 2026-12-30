@@ -4,7 +4,7 @@
 import { diffDays } from './date.js';
 import {
   SINCE_LIMITS, BACKUP_REMIND_DAYS, PAST_LEARNING_MIN_DAYS,
-  MAX_CUSTOM_ITEMS, MAX_NAME_LENGTH, GROWTH_STEPS, GROWTH_WORDS, DEFAULT_PETS, SINCE_SAYINGS,
+  MAX_CUSTOM_ITEMS, MAX_NAME_LENGTH, MAX_LINKS_PER_ITEM, GROWTH_STEPS, GROWTH_WORDS, DEFAULT_PETS, SINCE_SAYINGS,
 } from './config.js';
 
 // 最後に記録した日から今日まで何日か。記録がなければ null
@@ -65,6 +65,33 @@ export function checkItemInput({ name, greenDays, yellowDays }) {
   }
   if (yellowDays < greenDays) return '黄の日数は、緑の日数以上にしてください。';
   return '';
+}
+
+// http と https だけを通す。'javascript:' などは、押すとプログラムが動いてしまうため
+export function isWebUrl(url) {
+  try {
+    return ['http:', 'https:'].includes(new URL(url).protocol);
+  } catch {
+    return false; // URLの形になっていない
+  }
+}
+
+export function checkLinkInput({ name, url }) {
+  if (!name || name.length > MAX_NAME_LENGTH) {
+    return `リンクの名前は1〜${MAX_NAME_LENGTH}文字で入れてください。`;
+  }
+  if (!isWebUrl(url)) return 'URLは https:// か http:// で始まるものを入れてください。';
+  return '';
+}
+
+// その項目のリンクを、登録した順に返す。
+// target は 'reading'、'workout'、追加した項目の id のどれか
+export function linksFor(data, target) {
+  return data.links.filter((link) => link.target === target).sort((a, b) => a.order - b.order);
+}
+
+export function canAddLink(data, target) {
+  return linksFor(data, target).length < MAX_LINKS_PER_ITEM;
 }
 
 export function todosForDay(todos, selectedDate, today) {

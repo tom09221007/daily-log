@@ -87,6 +87,7 @@
           <input type="text" id="reading-comment" autocomplete="off">
         </label>
       </div>
+      <div id="reading-links" class="links"></div>
     </section>
 
     <section id="workout-card" class="card">
@@ -105,6 +106,7 @@
           <input type="number" id="workout-minutes" min="0" inputmode="numeric">
         </label>
       </div>
+      <div id="workout-links" class="links"></div>
     </section>
 
     <section id="custom1-card" class="card" hidden>
@@ -120,6 +122,7 @@
           <input type="text" id="custom1-text" autocomplete="off">
         </label>
       </div>
+      <div id="custom1-links" class="links"></div>
     </section>
 
     <section id="custom2-card" class="card" hidden>
@@ -135,6 +138,7 @@
           <input type="text" id="custom2-text" autocomplete="off">
         </label>
       </div>
+      <div id="custom2-links" class="links"></div>
     </section>
 
     <section id="past-learning" class="card past" hidden>
@@ -237,6 +241,25 @@
         </label>
         <p id="item-error" class="error" role="alert" hidden></p>
         <button type="submit" class="button primary">項目を追加</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h3>項目のリンク</h3>
+      <p class="sub">「日」画面の項目の下に、よく使うページを開くボタンを置けます。1項目5件まで。</p>
+      <ul id="link-list" class="list"></ul>
+      <form id="link-form" class="item-form" novalidate>
+        <label>置く項目
+          <select id="link-target"></select>
+        </label>
+        <label>名前
+          <input type="text" id="link-name" placeholder="図書館、ジム予約など" autocomplete="off">
+        </label>
+        <label>URL
+          <input type="url" id="link-url" placeholder="https://" autocomplete="off">
+        </label>
+        <p id="link-error" class="error" role="alert" hidden></p>
+        <button type="submit" class="button primary">リンクを追加</button>
       </form>
     </section>
 

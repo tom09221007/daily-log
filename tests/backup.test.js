@@ -13,6 +13,7 @@ function sampleData() {
       { id: 'c1', slot: 1, name: '英語', color: 'purple', icon: 'star', greenDays: 3, yellowDays: 6 },
     ],
     customRecords: [{ id: 'x1', itemId: 'c1', date: '2026-12-30', text: '単語' }],
+    links: [{ id: 'k1', target: 'c1', name: '辞書', url: 'https://example.com/', order: 1 }],
   };
 }
 
@@ -28,7 +29,7 @@ test('書き出した内容をそのまま元に戻せる', () => {
 });
 
 test('版番号が入っている', () => {
-  assert.equal(JSON.parse(createBackupText(sampleData())).schemaVersion, 2);
+  assert.equal(JSON.parse(createBackupText(sampleData())).schemaVersion, 3);
 });
 
 test('JSONでないファイルは断る', () => {
@@ -98,7 +99,7 @@ test('追加した項目の形がおかしいファイルは断る', () => {
 
 test('読書と運動を隠す設定も、書き出して戻せる', () => {
   const data = {
-    todos: [], readings: [], workouts: [], learnings: [], customItems: [], customRecords: [],
+    todos: [], readings: [], workouts: [], learnings: [], customItems: [], customRecords: [], links: [],
     settings: [{ id: 'main', lastBackupDate: null, hideReading: true, hideWorkout: false }],
   };
   assert.deepEqual(parseBackupText(createBackupText(data)).settings, data.settings);
@@ -106,7 +107,7 @@ test('読書と運動を隠す設定も、書き出して戻せる', () => {
 
 test('隠す設定が文字などになっているファイルは読み込まない', () => {
   const data = {
-    todos: [], readings: [], workouts: [], learnings: [], customItems: [], customRecords: [],
+    todos: [], readings: [], workouts: [], learnings: [], customItems: [], customRecords: [], links: [],
     settings: [{ id: 'main', lastBackupDate: null, hideReading: 'yes' }],
   };
   assert.throws(() => parseBackupText(createBackupText(data)));

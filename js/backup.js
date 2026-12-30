@@ -1,8 +1,8 @@
 // バックアップファイルの作成と、読み込むときの中身の確認。
 // 保存（IndexedDB）には触らない。確認がすべて通ってから保存するため。
 
-import { SCHEMA_VERSION, ITEM_COLORS, ITEM_ICONS, PET_CHOICES } from './config.js';
-import { checkItemInput } from './rules.js';
+import { SCHEMA_VERSION, ITEM_COLORS, ITEM_ICONS, PET_CHOICES, MAX_LINKS_PER_ITEM } from './config.js';
+import { checkItemInput, checkLinkInput } from './rules.js';
 import { isDateString } from './date.js';
 
 const APP_ID = 'daily-log';
@@ -37,7 +37,11 @@ const SHAPES = {
     greenDays: isNumber, yellowDays: isNumber,
   },
   customRecords: { id: isText, itemId: isText, date: isDateString, text: isText },
+  links: { id: isText, target: isText, name: isText, url: isText, order: isNumber },
 };
+
+// その種類が、どの版で増えたか
+const ADDED_IN = { customItems: 2, customRecords: 2, links: 3 };
 
 export function createBackupText(data) {
   const file = { app: APP_ID, schemaVersion: SCHEMA_VERSION, data };
@@ -90,6 +94,16 @@ function checkCustom(items, records) {
   }
 }
 
+// リンクの行き先の項目があること、URLが安全なこと、数が多すぎないことを確かめる
+function checkLinks(links, items) {
+  const counts = new Map([['reading', 0], ['workout', 0], ...items.map((item) => [item.id, 0])]);
+  for (const link of links) {
+    if (!counts.has(link.target) || checkLinkInput(link)) throw new Error(BROKEN_MESSAGE);
+    counts.set(link.target, counts.get(link.target) + 1);
+    if (counts.get(link.target) > MAX_LINKS_PER_ITEM) throw new Error(BROKEN_MESSAGE);
+  }
+}
+
 export function parseBackupText(text) {
   let file;
   try {
@@ -101,19 +115,21 @@ export function parseBackupText(text) {
   if (file === null || file.app !== APP_ID || file.data === null || typeof file.data !== 'object') {
     throw new Error('このアプリのバックアップファイルではありません。');
   }
-  // 版1は、追加した項目がないだけなので読み込める
-  if (file.schemaVersion !== 1 && file.schemaVersion !== SCHEMA_VERSION) {
+  // 古い版は、あとから増えた種類がないだけなので読み込める
+  const version = file.schemaVersion;
+  if (![1, 2, SCHEMA_VERSION].includes(version)) {
     throw new Error('版番号が違うため、このアプリでは読み込めません。');
   }
 
   const data = {};
   for (const [name, shape] of Object.entries(SHAPES)) {
-    const isNewInVersion2 = name === 'customItems' || name === 'customRecords';
-    const list = file.schemaVersion === 1 && isNewInVersion2 ? [] : file.data[name];
+    // ADDED_IN にある種類は、その版より古いファイルには入っていない
+    const list = version < (ADDED_IN[name] ?? 1) ? [] : file.data[name];
     data[name] = checkList(list, shape);
   }
   checkOnePerDay(data.readings);
   checkOnePerDay(data.workouts);
   checkCustom(data.customItems, data.customRecords);
+  checkLinks(data.links, data.customItems);
   return data;
 }

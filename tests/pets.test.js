@@ -4,7 +4,7 @@ import { petOf, petSettingKey } from '../js/rules.js';
 import { createBackupText, parseBackupText } from '../js/backup.js';
 
 const emptyData = (settings) => ({
-  todos: [], readings: [], workouts: [], learnings: [], settings, customItems: [], customRecords: [],
+  todos: [], readings: [], workouts: [], learnings: [], settings, customItems: [], customRecords: [], links: [],
 });
 
 test('何も選んでいないときは、猫・犬・馬・花', () => {

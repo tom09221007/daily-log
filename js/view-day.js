@@ -6,7 +6,7 @@ import { loadAll, save, remove } from './db.js';
 import { addDays, formatDate } from './date.js';
 import {
   daysSince, sinceLabel, sinceSaying, sinceLevel, levelByLimits, todosForDay,
-  collectLearnings, pickPastLearning, shouldRemindBackup, firstRecordDate, hiddenRecordKinds, petOf,
+  collectLearnings, pickPastLearning, shouldRemindBackup, firstRecordDate, hiddenRecordKinds, petOf, linksFor,
 } from './rules.js';
 import { renderPet } from './view-pet.js';
 import { ITEM_COLORS, ITEM_ICONS, MAX_CUSTOM_ITEMS } from './config.js';
@@ -216,6 +216,21 @@ function sinceParts(days, level) {
   return [head, makeElement('div', 'since-say', sinceSaying(level))];
 }
 
+// 項目ごとのリンクのボタン
+function renderLinks(config, data) {
+  // 追加した項目は、場所ではなく項目の id でリンクを持つ
+  const target = config.slot ? itemAt(data, config.slot).id : config.kind;
+  const buttons = linksFor(data, target).map((link) => {
+    const anchor = makeElement('a', 'button link', `${link.name} ↗`);
+    anchor.href = link.url;
+    // 別の画面で開き、開いた先からこのアプリを操作できないようにする
+    anchor.target = '_blank';
+    anchor.rel = 'noopener noreferrer';
+    return anchor;
+  });
+  $(`${config.kind}-links`).replaceChildren(...buttons);
+}
+
 function renderRecord(config, data, selectedDate, today) {
   // 追加した項目の枠は、その場所に項目があるときだけ出す
   if (config.slot) {
@@ -240,6 +255,7 @@ function renderRecord(config, data, selectedDate, today) {
   since.hidden = selectedDate !== today;
 
   renderPet(config.kind, petOf(data, config.kind), config.recordsOf(data), today);
+  renderLinks(config, data);
 
   const record = config.recordsOf(data).find((item) => item.date === selectedDate);
   const toggle = $(`${config.kind}-toggle`);

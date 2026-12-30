@@ -17,7 +17,10 @@ export const BACKUP_REMIND_DAYS = 30;
 export const PAST_LEARNING_MIN_DAYS = 7;
 
 // バックアップファイルの形の版番号。保存する項目を変えたら数字を上げる
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
+
+// 1つの項目に置けるリンクの数。増えすぎると記録の欄が埋もれるため
+export const MAX_LINKS_PER_ITEM = 5;
 
 // ---------- 自分で追加する項目 ----------
 // 追加できる数。月のカレンダーの3段目が2マスなので、2つまで

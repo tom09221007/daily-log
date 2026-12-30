@@ -3,9 +3,9 @@
 // ここで Promise に包み、ほかのファイルでは await だけで使えるようにする。
 
 const DB_NAME = 'daily-log';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 const STORE_NAMES = [
-  'todos', 'readings', 'workouts', 'learnings', 'settings', 'customItems', 'customRecords',
+  'todos', 'readings', 'workouts', 'learnings', 'settings', 'customItems', 'customRecords', 'links',
 ];
 
 let dbPromise = null;
@@ -113,10 +113,16 @@ export function replaceAll(data) {
   });
 }
 
-// 追加した項目を、その記録ごと消す。途中で失敗すればどちらも残る
+// 追加した項目を、その記録とリンクごと消す。途中で失敗すれば全部残る
 export function removeCustomItem(itemId) {
-  return transaction(['customItems', 'customRecords'], 'readwrite', (tx) => {
+  return transaction(['customItems', 'customRecords', 'links'], 'readwrite', (tx) => {
     tx.objectStore('customItems').delete(itemId);
+    const links = tx.objectStore('links').getAll();
+    links.onsuccess = () => {
+      for (const link of links.result) {
+        if (link.target === itemId) tx.objectStore('links').delete(link.id);
+      }
+    };
     const request = tx.objectStore('customRecords').getAll();
     request.onsuccess = () => {
       for (const record of request.result) {

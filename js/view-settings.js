@@ -1,11 +1,11 @@
 // 設定画面の表示と操作（データの保護、書き出し、復元）。
 
-import { loadAll, save, replaceAll, removeCustomItem } from './db.js';
+import { loadAll, save, remove, replaceAll, removeCustomItem } from './db.js';
 import { formatDate, todayString } from './date.js';
 import { createBackupText, parseBackupText } from './backup.js';
 import { getTheme, setTheme } from './theme.js';
-import { checkItemInput, freeSlot, sortBySlot, mainSettings, petOf, petSettingKey } from './rules.js';
-import { ITEM_COLORS, ITEM_ICONS, MAX_NAME_LENGTH, PET_CHOICES } from './config.js';
+import { checkItemInput, freeSlot, sortBySlot, mainSettings, petOf, petSettingKey, checkLinkInput, linksFor, canAddLink } from './rules.js';
+import { ITEM_COLORS, ITEM_ICONS, MAX_NAME_LENGTH, PET_CHOICES, MAX_LINKS_PER_ITEM } from './config.js';
 import { petIcon } from './pet-art.js';
 
 const $ = (id) => document.getElementById(id);
@@ -56,7 +56,8 @@ async function importBackup(input) {
 
   const summary = `TODO ${data.todos.length}件、読書 ${data.readings.length}件、`
     + `運動 ${data.workouts.length}件、学び ${data.learnings.length}件、`
-    + `自分の項目 ${data.customItems.length}個（記録 ${data.customRecords.length}件）`;
+    + `自分の項目 ${data.customItems.length}個（記録 ${data.customRecords.length}件）、`
+    + `リンク ${data.links.length}件`;
   if (!confirm(`今のデータをすべて消して、ファイルの内容（${summary}）に置き換えます。よいですか？`)) {
     return;
   }
@@ -150,6 +151,80 @@ function renderPetChoices(data) {
   $('pet-choices').replaceChildren(...groups);
 }
 
+// ---------- 項目のリンク ----------
+
+// リンクを置ける項目の一覧。[保存に使う名前, 画面に出す名前]
+function linkTargets(data) {
+  return [
+    ['reading', '読書'],
+    ['workout', '運動'],
+    ...sortBySlot(data.customItems).map((item) => [item.id, item.name]),
+  ];
+}
+
+function showLinkError(text) {
+  $('link-error').textContent = text;
+  $('link-error').hidden = text === '';
+}
+
+function addLink(event) {
+  event.preventDefault();
+  const target = $('link-target').value;
+  const input = { name: $('link-name').value.trim(), url: $('link-url').value.trim() };
+
+  const problem = checkLinkInput(input);
+  showLinkError(problem);
+  if (problem) return;
+
+  app.run(async () => {
+    if (!canAddLink(await loadAll(), target)) {
+      showLinkError(`1つの項目に置けるのは${MAX_LINKS_PER_ITEM}件までです。`);
+      return;
+    }
+    // order は登録した順に並べるための数
+    await save('links', { id: crypto.randomUUID(), target, ...input, order: Date.now() });
+    $('link-name').value = '';
+    $('link-url').value = '';
+  });
+}
+
+function deleteLink(link) {
+  if (!confirm(`リンク「${link.name}」を削除します。よいですか？`)) return;
+  app.run(() => remove('links', link.id));
+}
+
+function renderLinkSettings(data) {
+  const select = $('link-target');
+  const selected = select.value;
+  const targets = linkTargets(data);
+  select.replaceChildren(...targets.map(([value, name]) => new Option(name, value)));
+  // 画面を描き直しても、選んでいた項目はそのままにする
+  if (targets.some(([value]) => value === selected)) select.value = selected;
+
+  const rows = targets.flatMap(([value, targetName]) => linksFor(data, value).map((link) => {
+    const row = document.createElement('li');
+    row.className = 'row';
+
+    const text = document.createElement('span');
+    text.className = 'text';
+    text.textContent = `${targetName}：${link.name}`;
+    const url = document.createElement('span');
+    url.className = 'sub link-url';
+    url.textContent = link.url;
+    text.append(url);
+
+    const deleteButton = document.createElement('button');
+    deleteButton.type = 'button';
+    deleteButton.className = 'button quiet';
+    deleteButton.textContent = '削除';
+    deleteButton.addEventListener('click', () => deleteLink(link));
+
+    row.append(text, deleteButton);
+    return row;
+  }));
+  $('link-list').replaceChildren(...rows);
+}
+
 // ---------- 自分の項目 ----------
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -215,7 +290,8 @@ function deleteItem(item) {
   app.run(async () => {
     const data = await loadAll();
     const count = data.customRecords.filter((record) => record.itemId === item.id).length;
-    if (!confirm(`「${item.name}」を削除します。記録${count}件も消え、元に戻せません。よいですか？`)) return;
+    const linkCount = linksFor(data, item.id).length;
+    if (!confirm(`「${item.name}」を削除します。記録${count}件とリンク${linkCount}件も消え、元に戻せません。よいですか？`)) return;
     await removeCustomItem(item.id);
   });
 }
@@ -261,6 +337,7 @@ export function initSettingsView(tools) {
   });
   addChoices('item-icons', 'item-icon', ITEM_ICONS, (icon) => iconElement(icon.d));
   $('item-form').addEventListener('submit', addItem);
+  $('link-form').addEventListener('submit', addLink);
   for (const button of document.querySelectorAll('[data-record-kind]')) {
     button.addEventListener('click', () => toggleHidden(button.dataset.recordKind));
   }
@@ -286,6 +363,7 @@ export function renderSettingsView(data, { persisted }) {
   renderRecordChoices(data);
   renderItems(data.customItems);
   renderPetChoices(data);
+  renderLinkSettings(data);
 
   const lastDate = data.settings[0]?.lastBackupDate;
   $('last-backup').textContent = lastDate
