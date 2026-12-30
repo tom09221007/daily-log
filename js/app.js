@@ -64,12 +64,12 @@ function run(task) {
   });
 }
 
-// 進む向きに、短くすべらせる。direction は 1（次）か -1（前）
+// 進む向きに、少し行き過ぎてから戻る形ですべらせる。direction は 1（次）か -1（前）
 function slide(viewId, direction) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   $(viewId).animate(
-    [{ transform: `translateX(${direction * 32}px)`, opacity: 0.3 }, { transform: 'none', opacity: 1 }],
-    { duration: 200, easing: 'ease-out' },
+    [{ transform: `translateX(${direction * 90}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }],
+    { duration: 350, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1.25)' },
   );
 }
 
