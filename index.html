@@ -84,13 +84,14 @@
       <button type="button" id="notice-open-settings" class="button">書き出す画面へ</button>
     </div>
 
-    <section id="past-learning" class="card past" hidden>
+    <section id="past-learning" hidden>
       <h3><svg class="doodle" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z M14 6l4 4"/></svg>過去の学び</h3>
-      <p id="past-learning-text" class="text"></p>
-      <p id="past-learning-date" class="sub"></p>
-      <div class="past-buttons">
-        <button type="button" class="button quiet" data-open-list>一覧を見る</button>
-        <button type="button" id="past-next" class="button quiet"></button>
+      <div class="past-box">
+        <ul id="past-list" class="list"></ul>
+        <div class="past-buttons">
+          <button type="button" class="button quiet" data-open-list>一覧を見る</button>
+          <button type="button" id="past-more" class="button quiet"></button>
+        </div>
       </div>
     </section>
 

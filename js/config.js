@@ -17,7 +17,9 @@ export const BACKUP_REMIND_DAYS = 30;
 export const PAST_LEARNING_MIN_DAYS = 7;
 // 項目の欄に丸で並べる日数。右端が今日
 export const RECENT_DAYS = 7;
-// 1日に「次へ」で見られる件数。多すぎると読み飛ばすので、読み切れる数にする
+// 最初から並べて見せる件数。残りは「あと〇件」で開く
+export const PAST_LEARNING_SHOWN = 3;
+// 1日に見られる件数。多すぎると読み飛ばすので、読み切れる数にする
 export const PAST_LEARNING_COUNT = 5;
 
 // バックアップファイルの形の版番号。保存する項目を変えたら数字を上げる

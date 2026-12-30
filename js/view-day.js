@@ -9,7 +9,7 @@ import {
   collectLearnings, pickPastLearnings, shouldRemindBackup, firstRecordDate, hiddenRecordKinds, petOf, linksFor,
 } from './rules.js';
 import { renderPet } from './view-pet.js';
-import { ITEM_COLORS, ITEM_ICONS, MAX_CUSTOM_ITEMS } from './config.js';
+import { PAST_LEARNING_SHOWN, ITEM_COLORS, ITEM_ICONS, MAX_CUSTOM_ITEMS } from './config.js';
 import { setIcon } from './icons.js';
 import { showUndo } from './undo.js';
 
@@ -67,7 +67,7 @@ let editingId = null; // いま直している学びの id
 let editingText = '';
 let newSource = ''; // これから書く学びの出どころ。'' は「その他」
 let selectedTab = 'reading'; // 開いている項目のタブ。日を移っても変えない
-let pastIndex = 0; // 「過去の学び」の何件目を出しているか
+let pastOpen = false; // 「過去の学び」の残りを開いているか
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -160,8 +160,8 @@ export function initDayView(tools) {
   $('prev-day').addEventListener('click', () => app.moveTo(addDays(app.selectedDate(), -1)));
   $('next-day').addEventListener('click', () => app.moveTo(addDays(app.selectedDate(), 1)));
 
-  $('past-next').addEventListener('click', () => {
-    pastIndex += 1;
+  $('past-more').addEventListener('click', () => {
+    pastOpen = !pastOpen;
     app.refresh();
   });
   for (const node of document.querySelectorAll('[data-open-list]')) {
@@ -186,7 +186,7 @@ export function initDayView(tools) {
 export function resetDayInputs() {
   editingId = null;
   newSource = '';
-  pastIndex = 0;
+  pastOpen = false;
   $('todo-input').value = '';
   $('learning-input').value = '';
 }
@@ -409,12 +409,17 @@ function renderLearnings(data, selectedDate, today) {
   $('learning-open-list').hidden = past.length > 0 || all.length === 0;
   if (past.length === 0) return;
 
-  const index = pastIndex % past.length; // 最後の次は、1件目に戻る
-  const item = past[index];
-  $('past-learning-text').textContent = item.text;
-  $('past-learning-date').textContent = [`${formatDate(item.date)}の学び`, learningFrom(data, item)].filter(Boolean).join('・');
-  $('past-next').hidden = past.length === 1;
-  $('past-next').textContent = `次へ ›（${index + 1}/${past.length}）`;
+  const shown = pastOpen ? past : past.slice(0, PAST_LEARNING_SHOWN);
+  $('past-list').replaceChildren(...shown.map((item) => {
+    const row = element('li');
+    const info = [formatDate(item.date), learningFrom(data, item)].filter(Boolean).join('・');
+    row.append(element('p', 'text', item.text), element('p', 'sub', info));
+    return row;
+  }));
+  const rest = past.length - PAST_LEARNING_SHOWN;
+  $('past-more').hidden = rest <= 0;
+  $('past-more').textContent = pastOpen ? 'たたむ ▴' : `あと${rest}件 ▾`;
+  $('past-more').setAttribute('aria-expanded', String(pastOpen));
 }
 
 // 項目のタブ。出せる項目を横に並べ、選んだ1つの欄だけを出す

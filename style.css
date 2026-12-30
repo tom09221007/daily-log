@@ -136,7 +136,7 @@ h3 {
 #reading-card { --accent: var(--mark-reading); }
 #workout-card { --accent: var(--mark-workout); }
 #custom1-card, #custom2-card { --accent: var(--item); }
-.card.learning, .card.past, #list-view { --accent: var(--mark-learning); }
+.card.learning, #past-learning, #list-view { --accent: var(--mark-learning); }
 [data-tab="reading"] { --accent: var(--mark-reading); }
 [data-tab="workout"] { --accent: var(--mark-workout); }
 [data-tab="custom"] { --accent: var(--item); }
@@ -152,7 +152,7 @@ h3 {
 :root[data-theme="dark"] #custom1-card,
 :root[data-theme="dark"] #custom2-card { --accent: color-mix(in srgb, var(--item) 60%, white); }
 :root[data-theme="dark"] .card.learning,
-:root[data-theme="dark"] .card.past,
+:root[data-theme="dark"] #past-learning,
 :root[data-theme="dark"] #list-view { --accent: var(--yellow); }
 :root[data-theme="dark"] [data-tab="reading"] { --accent: var(--reading); }
 :root[data-theme="dark"] [data-tab="workout"] { --accent: var(--workout); }
@@ -369,7 +369,6 @@ input::placeholder { color: var(--sub); }
 .pitch { margin: 8px 0; font-family: 'Yu Mincho', 'Noto Serif CJK JP', serif; font-size: 1.6rem; font-weight: bold; line-height: 1.5; }
 #guide-view ul { padding-left: 1.2em; }
 
-.past p { margin: 0; }
 
 .sub,
 .empty { color: var(--sub); font-size: 0.8rem; }
@@ -827,9 +826,13 @@ body { overflow-x: clip; } /* 画面がすべる間に、横スクロールが�
 
 /* ---------- 過去の学び ---------- */
 
-#past-learning { margin-bottom: 4px; padding: 12px 14px 0; border-top: 0; border-left: 5px solid var(--accent); border-radius: 4px; background: color-mix(in srgb, var(--accent) 10%, var(--bg)); }
-#past-learning-text { font-size: 1.05rem; line-height: 1.7; }
-#past-learning-date { text-align: right; }
+/* 見出しは枠の外、学びは枠の中に並べる */
+#past-learning { margin: 4px 0; }
+.past-box { padding: 2px 14px 0; border-left: 5px solid var(--accent); border-radius: 4px; background: color-mix(in srgb, var(--accent) 10%, var(--bg)); }
+#past-list li { padding: 8px 0; border-bottom: 1.5px dashed var(--line); }
+#past-list p { margin: 0; }
+#past-list .text { line-height: 1.6; }
+#past-list .sub { text-align: right; }
 .past-buttons { display: flex; justify-content: space-between; }
 .past-buttons .button { color: var(--sat); font-weight: bold; }
 
