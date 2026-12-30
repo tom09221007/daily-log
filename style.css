@@ -110,7 +110,7 @@ h3 {
 
 .date-nav { margin: 4px 0 8px; }
 .header .choices { flex: 1; }
-.header .gear { margin-left: auto; }
+.header .open-book { margin-left: auto; }
 
 /* 前の日・次の日の矢印 */
 .arrow { flex: none; width: 48px; }
@@ -566,7 +566,8 @@ input::placeholder { color: var(--sub); }
 
 /* ---------- 歯車のボタン ---------- */
 
-.header .button.gear { display: flex; align-items: center; justify-content: center; width: 48px; padding: 0; }
+/* 上の列の図鑑と設定は、絵の下に細い字を添える */
+.header .button.gear, .header .open-book { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 48px; min-height: 48px; padding: 0; border: 0; background: none; color: var(--ink); font-size: 0.7rem; font-weight: 300; line-height: 1.2; }
 .gear svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
 
 /* 設定を閉じる×。歯車と同じ右上に置き、開くと閉じるを同じ場所で押せるようにする */
@@ -815,8 +816,7 @@ input::placeholder { color: var(--sub); }
 .milestone.gold > span { outline-color: #8a6d00; background: #8a6d00; }
 
 /* ---------- 図鑑 ---------- */
-.since-row .open-book { grid-area: 2 / 3; justify-self: center; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 48px; min-height: 48px; padding: 0; font-size: 0.75rem; line-height: 1.2; border: 0; background: none; color: var(--ink); }
-.open-book svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.open-book svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .book { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0; padding: 0; list-style: none; }
 .book li { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 142px; padding: 6px; border: 2px solid var(--ink); border-radius: 10px; font-size: 0.8rem; }
 .book li b { font-size: 0.95rem; }

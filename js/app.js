@@ -97,6 +97,7 @@ function showCurrentScreen() {
   $('guide-view').hidden = !guideOpen;
   $('tabs').hidden = covered;
   $('open-settings').hidden = covered;
+  $('open-book').hidden = covered;
   for (const button of document.querySelectorAll('[data-view]')) {
     button.setAttribute('aria-pressed', String(button.dataset.view === view));
   }
