@@ -7,8 +7,8 @@ export const SINCE_LIMITS = {
   workout: { green: 3, yellow: 6 }, // 運動（コード上の名前は workout）
 };
 
-// 「〇日ぶり」の下に並べる丸の数。これより多い日数は、全部塗る
-export const SINCE_DOTS = 10;
+// 「〇日ぶり」の下で、動物が言うひとこと。状態（緑・黄・赤）ごとに変える
+export const SINCE_SAYINGS = { green: 'いい調子！', yellow: 'そろそろどう？', red: '待ってたよ' };
 
 // 書き出してからこの日数がたったら、バックアップを知らせる
 export const BACKUP_REMIND_DAYS = 30;

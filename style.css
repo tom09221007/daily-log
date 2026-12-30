@@ -249,10 +249,18 @@ input::placeholder { color: var(--sub); }
 .since { margin: 0 0 6px; font-weight: bold; }
 .since-head { font-size: 1rem; }
 .since-number { font-size: 2.6rem; line-height: 1; margin-right: 2px; }
-.since-dots { display: flex; gap: 4px; margin: 6px 0 4px; }
-.dot-day { width: 11px; height: 11px; border: 1.5px solid currentColor; border-radius: 50%; box-sizing: border-box; }
-.dot-day.filled { background: currentColor; }
 .since-word { font-size: 0.85rem; }
+/* 吹き出し。右下の角だけ小さくして、隣の動物が話しているように見せる */
+.since-say {
+  width: fit-content;
+  margin: 6px 0 0 auto;
+  padding: 6px 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 16px 16px 4px 16px;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: normal;
+}
 
 .since.green { color: var(--green); }
 .since.yellow { color: var(--yellow); }
@@ -492,7 +500,7 @@ input::placeholder { color: var(--sub); }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.pet { width: 60px; height: 49px; flex: none; }
+.pet { width: 60px; height: 49px; flex: none; margin-left: auto; }
 .pet-line { fill: none; stroke: var(--animal); stroke-width: 4; }
 .pet-line.thin { stroke-width: 2.4; }
 .pet-cut { fill: none; stroke: var(--bg); stroke-width: 2.4; }

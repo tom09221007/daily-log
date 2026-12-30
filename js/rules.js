@@ -4,7 +4,7 @@
 import { diffDays } from './date.js';
 import {
   SINCE_LIMITS, BACKUP_REMIND_DAYS, PAST_LEARNING_MIN_DAYS,
-  MAX_CUSTOM_ITEMS, MAX_NAME_LENGTH, GROWTH_STEPS, GROWTH_WORDS, DEFAULT_PETS, SINCE_DOTS,
+  MAX_CUSTOM_ITEMS, MAX_NAME_LENGTH, GROWTH_STEPS, GROWTH_WORDS, DEFAULT_PETS, SINCE_SAYINGS,
 } from './config.js';
 
 // 最後に記録した日から今日まで何日か。記録がなければ null
@@ -25,9 +25,9 @@ export function sinceLabel(days) {
   return `${days}日ぶり`;
 }
 
-// 空いた日の丸のうち、塗る数
-export function filledDots(days) {
-  return days === null ? 0 : Math.min(days, SINCE_DOTS);
+// 動物のひとこと。記録がないとき（level が 'none'）は空
+export function sinceSaying(level) {
+  return SINCE_SAYINGS[level] ?? '';
 }
 
 export function levelByLimits(limits, days) {

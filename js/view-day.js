@@ -5,11 +5,11 @@
 import { loadAll, save, remove } from './db.js';
 import { addDays, formatDate } from './date.js';
 import {
-  daysSince, sinceLabel, filledDots, sinceLevel, levelByLimits, todosForDay,
+  daysSince, sinceLabel, sinceSaying, sinceLevel, levelByLimits, todosForDay,
   collectLearnings, pickPastLearning, shouldRemindBackup, firstRecordDate, hiddenRecordKinds, petOf,
 } from './rules.js';
 import { renderPet } from './view-pet.js';
-import { ITEM_COLORS, ITEM_ICONS, MAX_CUSTOM_ITEMS, SINCE_DOTS } from './config.js';
+import { ITEM_COLORS, ITEM_ICONS, MAX_CUSTOM_ITEMS } from './config.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -206,7 +206,7 @@ function makeElement(tag, className, text) {
   return element;
 }
 
-// 「大きな数字」「空いた日の丸」「印と言葉」の順に作る
+// 「大きな数字」「印と言葉」「動物のひとこと」の順に作る
 function sinceParts(days, level) {
   const head = makeElement('div', 'since-head', '');
   if (days > 0) {
@@ -214,20 +214,14 @@ function sinceParts(days, level) {
   } else {
     head.textContent = sinceLabel(days); // 「今日やった」か「まだ記録なし」
   }
-  // 記録がないときは、丸も言葉も出さない
+  // 記録がないときは、言葉もひとことも出さない
   if (days === null) return [head];
-
-  const dots = makeElement('div', 'since-dots', '');
-  dots.setAttribute('aria-hidden', 'true'); // 日数は上の文字で読み上げる
-  for (let i = 0; i < SINCE_DOTS; i++) {
-    dots.append(makeElement('span', i < filledDots(days) ? 'dot-day filled' : 'dot-day', ''));
-  }
 
   const mark = makeElement('span', '', `${LEVEL_MARKS[level]} `);
   mark.setAttribute('aria-hidden', 'true');
   const word = makeElement('div', 'since-word', '');
   word.append(mark, LEVEL_WORDS[level]);
-  return [head, dots, word];
+  return [head, word, makeElement('div', 'since-say', sinceSaying(level))];
 }
 
 function renderRecord(config, data, selectedDate, today) {
@@ -250,6 +244,8 @@ function renderRecord(config, data, selectedDate, today) {
   const since = $(`${config.kind}-since`);
   since.className = `since ${level}`;
   since.replaceChildren(...sinceParts(days, level));
+  // 「〇日ぶり」は今日を基準にした数なので、過去の日の画面では紛らわしいから出さない
+  since.hidden = selectedDate !== today;
 
   renderPet(config.kind, petOf(data, config.kind), config.recordsOf(data), today);
 
