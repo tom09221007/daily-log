@@ -69,11 +69,10 @@ test('読書のひとことも学びとして集める（空のひとことは�
   ]);
 });
 
-test('過去の学びは前の日までから選ぶ。今日の分は出さない', () => {
-  const same = { id: 'x', date: today };
-  const before = { id: 'y', date: addDays(today, -1) };
-  assert.deepEqual(pickPastLearnings([same], today), []);
-  assert.deepEqual(pickPastLearnings([same, before], today), [before]);
+test('過去の学びには今日の分も入り、件数が多くても先頭に出る', () => {
+  const old = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((id) => ({ id, date: '2026-01-01' }));
+  const added = { id: 'new', date: today };
+  assert.equal(pickPastLearnings([...old, added], today)[0], added);
 });
 
 test('過去の学びは同じ日なら並び順が違っても同じ、日が変われば入れ替わる', () => {

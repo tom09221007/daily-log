@@ -168,7 +168,8 @@ function hashText(text) {
 export function pickPastLearnings(items, today) {
   return items
     .filter((item) => diffDays(item.date, today) >= PAST_LEARNING_MIN_DAYS)
-    .sort((a, b) => hashText(today + a.id) - hashText(today + b.id))
+    // 書いたばかりの学びが隠れないように、今日の分を先にする
+    .sort((a, b) => (b.date === today) - (a.date === today) || hashText(today + a.id) - hashText(today + b.id))
     .slice(0, PAST_LEARNING_COUNT);
 }
 

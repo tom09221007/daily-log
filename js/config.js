@@ -13,8 +13,8 @@ export const SINCE_WORDS = { green: '順調', yellow: 'そろそろ', red: '久�
 // 書き出してからこの日数がたったら、バックアップを知らせる
 export const BACKUP_REMIND_DAYS = 30;
 
-// 「過去の学び」に選ぶのは、この日数以上前のもの
-export const PAST_LEARNING_MIN_DAYS = 1;
+// 「過去の学び」に選ぶのは、この日数以上前のもの。0 なら今日の分も出す
+export const PAST_LEARNING_MIN_DAYS = 0;
 // 項目の欄に丸で並べる日数。右端が今日
 export const RECENT_DAYS = 7;
 // 最初から並べて見せる件数。残りは「あと〇件」で開く
