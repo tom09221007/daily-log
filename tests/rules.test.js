@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   daysSince, sinceLabel, sinceLevel, todosForDay,
-  collectLearnings, pickPastLearning, shouldRemindBackup, firstRecordDate, dayLines, marksByDate,
+  collectLearnings, pickPastLearning, shouldRemindBackup, firstRecordDate, dayLines, marksByDate, countByKind,
   levelByLimits, freeSlot, checkItemInput,
 } from '../js/rules.js';
 import { addDays } from '../js/date.js';
@@ -203,4 +203,25 @@ test('内容が空の記録は、週の画面の行にしない', () => {
     learnings: [], customItems: [], customRecords: [],
   };
   assert.deepEqual(dayLines(data, '2026-12-28'), []);
+});
+
+test('期間の件数は、記録の日数・完了したTODOの数・学びの数になる', () => {
+  const data = {
+    readings: [
+      { id: 'r1', date: '2026-12-28', comment: 'ひとこと' },
+      { id: 'r2', date: '2026-12-27', comment: '' }, // 期間の外
+    ],
+    workouts: [],
+    todos: [
+      { id: 't1', completedDate: '2026-12-28' },
+      { id: 't2', completedDate: '2026-12-28' },
+      { id: 't3', completedDate: null },
+    ],
+    learnings: [{ id: 'l', date: '2026-12-29', text: 'a' }],
+    customItems: [{ id: 'c', slot: 1, name: '英語' }],
+    customRecords: [{ id: 'x', itemId: 'c', date: '2026-12-29' }],
+  };
+  assert.deepEqual(countByKind(data, ['2026-12-28', '2026-12-29']), {
+    reading: 1, workout: 0, todo: 2, learning: 2, c: 1,
+  });
 });

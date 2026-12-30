@@ -1,7 +1,7 @@
 // 「月」画面の表示と操作。カレンダーに記録の印だけを出す。
 
 import { monthDays, monthOf, addMonths, formatMonth, formatDate } from './date.js';
-import { marksByDate } from './rules.js';
+import { marksByDate, countByKind } from './rules.js';
 import { markElement, markSlots } from './marks.js';
 
 const $ = (id) => document.getElementById(id);
@@ -38,13 +38,13 @@ function dayCell(date, kinds, slots, today, onSelect) {
 }
 
 // 凡例は、押すとその印の表示・非表示が切り替わるボタンにする
-function legendItem(mark, onChange) {
+function legendItem(mark, count, onChange) {
   const shown = !hiddenKinds.has(mark.kind);
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'button filter';
   button.setAttribute('aria-pressed', String(shown));
-  button.append(markElement(mark), mark.name);
+  button.append(markElement(mark), `${mark.name} ${count}件`);
   button.addEventListener('click', () => {
     if (shown) {
       hiddenKinds.add(mark.kind);
@@ -72,11 +72,14 @@ export function renderMonthView(data, { month, today }) {
   $('next-month').disabled = month >= monthOf(today);
 
   const slots = markSlots(data.customItems);
-  const legend = slots.filter(Boolean).map((mark) => legendItem(mark, app.refresh));
-  $('legend').replaceChildren(...legend);
-
   const marks = marksByDate(data);
   const { blanks, dates } = monthDays(month);
+
+  // 凡例には、この月の合計の件数も出す（印を隠していても数える）
+  const counts = countByKind(data, dates);
+  const legend = slots.filter(Boolean).map((mark) => legendItem(mark, counts[mark.kind], app.refresh));
+  $('legend').replaceChildren(...legend);
+
   const empty = Array.from({ length: blanks }, () => document.createElement('span'));
   const cells = dates.map((date) => dayCell(date, marks.get(date) ?? [], slots, today, app.openDay));
   $('calendar').replaceChildren(...empty, ...cells);

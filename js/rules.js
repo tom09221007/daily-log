@@ -151,6 +151,25 @@ export function dayLines(data, date) {
   return lines;
 }
 
+// 週や月の合計の件数。印の名前（kind）ごとに数える。
+// 読書・運動・追加した項目は1日1件なので、件数は記録した日の数になる
+export function countByKind(data, dates) {
+  const period = new Set(dates);
+  const count = (list) => list.filter((date) => period.has(date)).length;
+
+  const counts = {
+    reading: count(data.readings.map((item) => item.date)),
+    workout: count(data.workouts.map((item) => item.date)),
+    todo: count(data.todos.map((todo) => todo.completedDate)),
+    learning: count(collectLearnings(data.learnings, data.readings).map((item) => item.date)),
+  };
+  for (const item of data.customItems) {
+    const records = data.customRecords.filter((record) => record.itemId === item.id);
+    counts[item.id] = count(records.map((record) => record.date));
+  }
+  return counts;
+}
+
 // カレンダーの印。日付ごとに、どの印を付けるかを調べる。
 // 並びはいつも 読書・運動・TODO・学び の順
 export function marksByDate(data) {

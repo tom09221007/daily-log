@@ -2,7 +2,7 @@
 // 「日ごと」（1日を1枚にする）と「表」（印を横に並べる）を切り替えられる。
 
 import { weekDays, addDays, formatDate, formatShortDate } from './date.js';
-import { marksByDate, dayLines } from './rules.js';
+import { marksByDate, dayLines, countByKind } from './rules.js';
 import { markElement, markSlots } from './marks.js';
 
 const $ = (id) => document.getElementById(id);
@@ -76,13 +76,6 @@ function dayColumn(date, slots, kinds, today, onSelect) {
   return column;
 }
 
-// 表では縦の位置がどの印かを、下の凡例で示す
-function legendRow(mark) {
-  const item = document.createElement('li');
-  item.append(markElement(mark), mark.name);
-  return item;
-}
-
 let app; // app.js から受け取る道具
 
 export function initWeekView(tools) {
@@ -113,9 +106,17 @@ export function renderWeekView(data, { week, today }) {
   const marks = marksByDate(data);
   const kindsOf = (date) => marks.get(date) ?? [];
 
+  // この週の合計の件数。どちらの見せ方でも上に出し、印の凡例も兼ねる
+  const counts = countByKind(data, dates);
+  const totals = slots.filter(Boolean).map((mark) => {
+    const item = document.createElement('li');
+    item.append(markElement(mark), `${mark.name} ${counts[mark.kind]}件`);
+    return item;
+  });
+  $('week-count').replaceChildren(...totals);
+
   const columns = dates.map((date) => dayColumn(date, slots, kindsOf(date), today, app.openDay));
   $('week-columns').replaceChildren(...columns);
-  $('week-legend').replaceChildren(...slots.filter(Boolean).map(legendRow));
 
   const cards = [];
   for (const date of dates) {
