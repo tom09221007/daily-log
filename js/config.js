@@ -42,7 +42,7 @@ export const ITEM_ICONS = {
 
 // ---------- 育つ絵 ----------
 // 項目ごとの今月の記録がこの回数になると、絵が次の段階に育つ
-export const GROWTH_STEPS = [0, 1, 3, 5, 10];
+export const GROWTH_STEPS = [0, 1, 3, 5, 8];
 
 // 「あと〇回で△△」の呼び方と、いちばん育ったときの言葉
 export const GROWTH_WORDS = {

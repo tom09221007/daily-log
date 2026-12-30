@@ -499,7 +499,7 @@ input::placeholder { color: var(--sub); }
 /* ---------- 絵の動き ---------- */
 
 .pet-breathe { animation: breathe 4s ease-in-out infinite; transform-origin: 64px 103px; }
-.pet-tail { animation: wag 0.6s ease-in-out infinite; }
+.pet-tail { animation: wag 0.4s ease-in-out infinite; }
 .pet-chase { animation: chase 2.4s ease-in-out infinite; }
 .pet-ball { animation: ball 2.4s ease-in-out infinite; }
 .pet-hop { animation: hop 1.2s ease-in-out infinite; transform-origin: 64px 102px; }

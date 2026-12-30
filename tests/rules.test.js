@@ -250,8 +250,8 @@ test('今月の記録の数を、項目ごとに数える', () => {
   assert.equal(countInMonth(records, '2027-01'), 0);
 });
 
-test('絵は 0・1・3・5・10回で育つ', () => {
-  const stages = [0, 1, 2, 3, 4, 5, 9, 10, 50].map(growthStage);
+test('絵は 0・1・3・5・8回で育つ', () => {
+  const stages = [0, 1, 2, 3, 4, 5, 7, 8, 50].map(growthStage);
   assert.deepEqual(stages, [0, 1, 1, 2, 2, 3, 3, 4, 4]);
 });
 
