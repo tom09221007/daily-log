@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  daysSince, sinceLabel, sinceLevel, todosForDay,
+  daysSince, sinceLabel, filledDots, sinceLevel, todosForDay,
   collectLearnings, pickPastLearning, shouldRemindBackup, firstRecordDate, dayLines, marksByDate, countByKind, hiddenRecordKinds, countInMonth, growthStage, growthMessage,
   levelByLimits, freeSlot, checkItemInput,
 } from '../js/rules.js';
@@ -261,4 +261,8 @@ test('絵の下の言葉は、次の段階まであと何回かを出す', () =>
   assert.equal(growthMessage('animal', 10), '今月 10回・仲間がそろいました');
   assert.equal(growthMessage('flower', 4), '今月 4回・あと1回でつぼみ');
   assert.equal(growthMessage('flower', 10), '今月 10回・花が咲きました');
+});
+
+test('空いた日の丸は、日数の分だけ塗り、7個で止まる', () => {
+  assert.deepEqual([null, 0, 1, 6, 7, 14].map(filledDots), [0, 0, 1, 6, 7, 7]);
 });

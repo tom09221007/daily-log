@@ -5,16 +5,18 @@
 import { loadAll, save, remove } from './db.js';
 import { addDays, formatDate } from './date.js';
 import {
-  daysSince, sinceLabel, sinceLevel, levelByLimits, todosForDay,
+  daysSince, sinceLabel, filledDots, sinceLevel, levelByLimits, todosForDay,
   collectLearnings, pickPastLearning, shouldRemindBackup, firstRecordDate, hiddenRecordKinds, petOf,
 } from './rules.js';
 import { renderPet } from './view-pet.js';
-import { ITEM_COLORS, ITEM_ICONS, MAX_CUSTOM_ITEMS } from './config.js';
+import { ITEM_COLORS, ITEM_ICONS, MAX_CUSTOM_ITEMS, SINCE_DOTS } from './config.js';
 
 const $ = (id) => document.getElementById(id);
 
 // 色だけで状態を伝えないための言葉
 const LEVEL_WORDS = { green: '順調', yellow: 'そろそろ', red: 'あいています', none: '' };
+// 色が分からなくても区別できるように、状態ごとに違う形の印を付ける
+const LEVEL_MARKS = { green: '◎', yellow: '△', red: '！' };
 
 // どの記録も動きは同じなので、違うところだけを並べておく
 const RECORDS = [
@@ -197,6 +199,37 @@ function renderTodos(data, selectedDate, today) {
   $('todo-list').replaceChildren(...rows);
 }
 
+function makeElement(tag, className, text) {
+  const element = document.createElement(tag);
+  element.className = className;
+  element.textContent = text;
+  return element;
+}
+
+// 「大きな数字」「空いた日の丸」「印と言葉」の順に作る
+function sinceParts(days, level) {
+  const head = makeElement('div', 'since-head', '');
+  if (days > 0) {
+    head.append(makeElement('span', 'since-number', String(days)), '日ぶり');
+  } else {
+    head.textContent = sinceLabel(days); // 「今日やった」か「まだ記録なし」
+  }
+  // 記録がないときは、丸も言葉も出さない
+  if (days === null) return [head];
+
+  const dots = makeElement('div', 'since-dots', '');
+  dots.setAttribute('aria-hidden', 'true'); // 日数は上の文字で読み上げる
+  for (let i = 0; i < SINCE_DOTS; i++) {
+    dots.append(makeElement('span', i < filledDots(days) ? 'dot-day filled' : 'dot-day', ''));
+  }
+
+  const mark = makeElement('span', '', `${LEVEL_MARKS[level]} `);
+  mark.setAttribute('aria-hidden', 'true');
+  const word = makeElement('div', 'since-word', '');
+  word.append(mark, LEVEL_WORDS[level]);
+  return [head, dots, word];
+}
+
 function renderRecord(config, data, selectedDate, today) {
   // 追加した項目の枠は、その場所に項目があるときだけ出す
   if (config.slot) {
@@ -216,7 +249,7 @@ function renderRecord(config, data, selectedDate, today) {
   const level = config.level(data, days);
   const since = $(`${config.kind}-since`);
   since.className = `since ${level}`;
-  since.textContent = [sinceLabel(days), LEVEL_WORDS[level]].filter(Boolean).join('・');
+  since.replaceChildren(...sinceParts(days, level));
 
   renderPet(config.kind, petOf(data, config.kind), config.recordsOf(data), today);
 

@@ -12,7 +12,13 @@
 </head>
 <body>
   <header class="header">
-    <h1 id="app-name"></h1>
+    <!-- アプリ名は画面には出さない。読み上げ用に残す -->
+    <h1 id="app-name" class="sr-only"></h1>
+    <nav id="tabs" class="choices" aria-label="画面の切り替え">
+      <button type="button" class="button" data-view="day">日</button>
+      <button type="button" class="button" data-view="week">週</button>
+      <button type="button" class="button" data-view="month">月</button>
+    </nav>
     <!-- 絵だけのボタンなので、読み上げ用の名前を付ける -->
     <button type="button" id="open-settings" class="button gear" aria-label="設定">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3h3.4l.5 2.4 1.7.7 2.1-1.3 2.4 2.4-1.3 2.1.7 1.7 2.2.5v3l-2.2.5-.7 1.7 1.3 2.1-2.4 2.4-2.1-1.3-1.7.7-.5 2.4h-3.4l-.5-2.4-1.7-.7-2.1 1.3-2.4-2.4 1.3-2.1-.7-1.7L2 14.500v-3l2.2-.5.7-1.7-1.3-2.1L6 4.800l2.100 1.300 1.700-.700z"/><circle cx="12" cy="13" r="3.200"/></svg>
@@ -20,12 +26,6 @@
   </header>
 
   <p id="error" class="error" role="alert" hidden></p>
-
-  <nav id="tabs" class="choices" aria-label="画面の切り替え">
-    <button type="button" class="button" data-view="day">日</button>
-    <button type="button" class="button" data-view="week">週</button>
-    <button type="button" class="button" data-view="month">月</button>
-  </nav>
 
   <main id="guide-view" hidden>
     <section class="card">
@@ -51,9 +51,9 @@
 
   <main id="day-view">
     <nav class="date-nav">
-      <button type="button" id="prev-day" class="button">前の日</button>
+      <button type="button" id="prev-day" class="button arrow" aria-label="前の日"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <h2><span id="date-title"></span></h2>
-      <button type="button" id="next-day" class="button">次の日</button>
+      <button type="button" id="next-day" class="button arrow" aria-label="次の日"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </nav>
 
     <div id="backup-notice" class="notice" hidden>
@@ -74,7 +74,7 @@
     <section id="reading-card" class="card">
       <h3><svg class="doodle" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6q5-3 9 1 4-4 9-1v13q-5-2-9 1-4-3-9-1z M12 7v13"/></svg>読書</h3>
       <div class="since-row">
-        <p id="reading-since" class="since"></p>
+        <div id="reading-since" class="since"></div>
         <svg id="reading-pet" class="pet" viewBox="-28 -20 156 128" role="img"></svg>
       </div>
       <p id="reading-growth" class="sub growth"></p>
@@ -92,7 +92,7 @@
     <section id="workout-card" class="card">
       <h3><svg class="doodle" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l6-1q1 6 7 6 5 0 5 4v2H3z M3 16h18"/></svg>運動</h3>
       <div class="since-row">
-        <p id="workout-since" class="since"></p>
+        <div id="workout-since" class="since"></div>
         <svg id="workout-pet" class="pet" viewBox="-28 -20 156 128" role="img"></svg>
       </div>
       <p id="workout-growth" class="sub growth"></p>
@@ -110,7 +110,7 @@
     <section id="custom1-card" class="card" hidden>
       <h3><svg class="doodle" viewBox="0 0 24 24" aria-hidden="true"><path id="custom1-icon"/></svg><span id="custom1-name"></span></h3>
       <div class="since-row">
-        <p id="custom1-since" class="since"></p>
+        <div id="custom1-since" class="since"></div>
         <svg id="custom1-pet" class="pet" viewBox="-28 -20 156 128" role="img"></svg>
       </div>
       <p id="custom1-growth" class="sub growth"></p>
@@ -125,7 +125,7 @@
     <section id="custom2-card" class="card" hidden>
       <h3><svg class="doodle" viewBox="0 0 24 24" aria-hidden="true"><path id="custom2-icon"/></svg><span id="custom2-name"></span></h3>
       <div class="since-row">
-        <p id="custom2-since" class="since"></p>
+        <div id="custom2-since" class="since"></div>
         <svg id="custom2-pet" class="pet" viewBox="-28 -20 156 128" role="img"></svg>
       </div>
       <p id="custom2-growth" class="sub growth"></p>

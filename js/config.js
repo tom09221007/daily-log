@@ -7,6 +7,9 @@ export const SINCE_LIMITS = {
   workout: { green: 3, yellow: 6 }, // 運動（コード上の名前は workout）
 };
 
+// 「〇日ぶり」の下に並べる丸の数。これより多い日数は、全部塗る
+export const SINCE_DOTS = 7;
+
 // 書き出してからこの日数がたったら、バックアップを知らせる
 export const BACKUP_REMIND_DAYS = 30;
 
