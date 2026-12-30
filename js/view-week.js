@@ -1,5 +1,5 @@
 // 「週」画面の表示と操作。
-// 「日ごと」（1日を1枚にする）と「表」（印を横に並べる）を切り替えられる。
+// 「くわしく」（1日を1枚にする）と「一覧」（印を横に並べる）を切り替えられる。
 
 import { weekDays, addDays, formatDate, formatShortDate, weekendOf } from './date.js';
 import { marksByDate, dayLines, countByKind, hiddenRecordKinds } from './rules.js';
@@ -7,7 +7,7 @@ import { markElement, markSlots } from './marks.js';
 
 const $ = (id) => document.getElementById(id);
 
-// 選んでいる見せ方。'cards' か 'table'。開き直すと「日ごと」に戻るので、保存しない
+// 選んでいる見せ方。'cards' か 'table'。開き直すと「くわしく」に戻るので、保存しない
 let weekStyle = 'cards';
 
 function span(className, text = '') {
@@ -59,7 +59,7 @@ function dayCard(date, marks, lines, today, onSelect) {
   return card;
 }
 
-// 「表」の1列。印の上下の位置を、月のカレンダーのように固定する
+// 「一覧」の1列。印の上下の位置を、月のカレンダーのように固定する
 function dayColumn(date, slots, kinds, today, onSelect) {
   const column = dayButton('day week-column', date, today, onSelect);
   column.append(span('day-number', formatShortDate(date)));

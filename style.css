@@ -262,7 +262,9 @@ input::placeholder { color: var(--sub); }
 .choices .button[aria-pressed="true"]::before { content: "✓ "; }
 
 /* 日・週・月は、ノートの見出しタブの形。選んでいるものは中を塗り、太字にする（色だけに頼らない） */
-#tabs .button[aria-pressed="true"]::before { content: none; }
+#tabs .button[aria-pressed="true"]::before,
+.week-style .button[aria-pressed="true"]::before { content: none; }
+.week-style .button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 #tabs .button { border: 0; border-bottom: 1.5px solid var(--line); border-radius: 0; }
 #tabs .button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-radius: 8px 8px 0 0; }
 
