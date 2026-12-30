@@ -3,17 +3,17 @@
 // 画面と保存データが食い違わないようにしている。
 
 import { loadAll, save, remove } from './db.js';
-import { addDays, formatDate, weekdayOf } from './date.js';
+import { addDays, formatDate, monthOf, weekdayOf } from './date.js';
 import {
   daysSince, sinceLabel, sinceWord, pickTab, recentDays, sinceLevel, levelByLimits, todosForDay, learningFrom,
   collectLearnings, pastPage, shouldRemindBackup, firstRecordDate, hiddenRecordKinds, petOf, linksFor,
-  pickStamp, milestoneFor,
+  pickStamp, milestoneFor, mainSettings, countInMonth, collectPet,
 } from './rules.js';
 import { renderPet } from './view-pet.js';
 import { ITEM_COLORS, ITEM_ICONS, MAX_CUSTOM_ITEMS } from './config.js';
 import { setIcon } from './icons.js';
 import { showUndo } from './undo.js';
-import { rainConfetti, showMilestone } from './celebrate.js';
+import { rainConfetti, showMilestone, showArrival } from './celebrate.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -133,7 +133,20 @@ function toggleRecord(config) {
       setTimeout(() => toggle.classList.remove('press'), 1000);
 
       // 保存したあとの通算の回数が節目なら、大きなはんこを出す
-      const milestone = milestoneFor(config.recordsOf(await loadAll()).length);
+      const saved = await loadAll();
+      const records = config.recordsOf(saved);
+
+      // その月の回数がそろったら、図鑑に1匹届く
+      const settings = mainSettings(saved);
+      const month = monthOf(date);
+      const source = config.slot ? itemAt(data, config.slot).id : config.kind;
+      const arrival = collectPet(settings.collected ?? [], { source, month, count: countInMonth(records, month) });
+      if (arrival) {
+        await save('settings', { ...settings, collected: [...(settings.collected ?? []), arrival] });
+        showArrival(arrival.petId);
+      }
+
+      const milestone = milestoneFor(records.length);
       if (milestone) {
         const name = config.slot ? itemAt(data, config.slot).name : config.seal;
         showMilestone(name, milestone);
@@ -177,6 +190,9 @@ export function initDayView(tools) {
       pastIndex += step;
       app.refresh();
     });
+  }
+  for (const node of document.querySelectorAll('[data-open-book]')) {
+    node.addEventListener('click', () => app.showBook(true));
   }
   for (const node of document.querySelectorAll('[data-open-list]')) {
     node.addEventListener('click', () => app.showList(true));

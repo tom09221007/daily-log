@@ -109,6 +109,7 @@
         <svg id="reading-pet" class="pet" viewBox="-28 -20 156 128" role="img"></svg>
         <button type="button" id="reading-toggle" class="button record"></button>
         <p id="reading-growth" class="sub growth"></p>
+        <button type="button" class="button open-book" data-open-book>図鑑 ›</button>
         <div id="reading-dots" class="dots" role="img"></div>
       </div>
       <div id="reading-details" class="details">
@@ -129,6 +130,7 @@
         <svg id="workout-pet" class="pet" viewBox="-28 -20 156 128" role="img"></svg>
         <button type="button" id="workout-toggle" class="button record"></button>
         <p id="workout-growth" class="sub growth"></p>
+        <button type="button" class="button open-book" data-open-book>図鑑 ›</button>
         <div id="workout-dots" class="dots" role="img"></div>
       </div>
       <div id="workout-details" class="details">
@@ -149,6 +151,7 @@
         <svg id="custom1-pet" class="pet" viewBox="-28 -20 156 128" role="img"></svg>
         <button type="button" id="custom1-toggle" class="button record custom"></button>
         <p id="custom1-growth" class="sub growth"></p>
+        <button type="button" class="button open-book" data-open-book>図鑑 ›</button>
         <div id="custom1-dots" class="dots" role="img"></div>
       </div>
       <div id="custom1-details" class="details">
@@ -166,6 +169,7 @@
         <svg id="custom2-pet" class="pet" viewBox="-28 -20 156 128" role="img"></svg>
         <button type="button" id="custom2-toggle" class="button record custom"></button>
         <p id="custom2-growth" class="sub growth"></p>
+        <button type="button" class="button open-book" data-open-book>図鑑 ›</button>
         <div id="custom2-dots" class="dots" role="img"></div>
       </div>
       <div id="custom2-details" class="details">
@@ -207,6 +211,17 @@
     </div>
     <p id="list-count" class="sub"></p>
     <div id="list-months"></div>
+  </main>
+
+  <main id="book-view" hidden>
+    <div class="list-head">
+      <h2>図鑑</h2>
+      <button type="button" id="close-book" class="button close" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <p id="book-count" class="sub"></p>
+    <ul id="book-list" class="book"></ul>
+    <p class="sub">1か月に8回記録すると、仲間が図鑑に入ります。</p>
+    <p id="book-complete" class="book-complete" hidden>全部そろった</p>
   </main>
 
   <main id="week-view" hidden>

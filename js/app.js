@@ -9,6 +9,7 @@ import { initDayView, renderDayView, resetDayInputs } from './view-day.js';
 import { initWeekView, renderWeekView } from './view-week.js';
 import { initMonthView, renderMonthView } from './view-month.js';
 import { renderListView } from './view-list.js';
+import { renderBookView } from './view-book.js';
 import { initSettingsView, renderSettingsView, clearSettingsMessage } from './view-settings.js';
 
 const $ = (id) => document.getElementById(id);
@@ -21,6 +22,7 @@ const state = {
   month: monthOf(todayString()), // 「月」画面で表示している月
   settingsOpen: false,
   listOpen: false, // 「学びの一覧」を開いているか
+  bookOpen: false, // 「図鑑」を開いているか
   guideOpen: false,
   persisted: false,
 };
@@ -37,6 +39,7 @@ async function refresh() {
     renderWeekView(data, state);
     renderMonthView(data, state);
     renderListView(data);
+    renderBookView(data);
     renderSettingsView(data, state);
   } catch (error) {
     console.error(error);
@@ -81,13 +84,15 @@ function moveTo(date) {
 
 // state の内容に合わせて、出す画面を1つだけ選ぶ
 function showCurrentScreen() {
-  const { view, settingsOpen, guideOpen, listOpen } = state;
+  const { view, settingsOpen, guideOpen, listOpen, bookOpen } = state;
   // 設定と最初の説明を開いている間は、ほかの画面とボタンを隠す
   const covered = settingsOpen || guideOpen;
-  $('day-view').hidden = covered || listOpen || view !== 'day';
-  $('week-view').hidden = covered || listOpen || view !== 'week';
-  $('month-view').hidden = covered || listOpen || view !== 'month';
+  const paged = listOpen || bookOpen; // 一覧か図鑑を開いている
+  $('day-view').hidden = covered || paged || view !== 'day';
+  $('week-view').hidden = covered || paged || view !== 'week';
+  $('month-view').hidden = covered || paged || view !== 'month';
   $('list-view').hidden = covered || !listOpen;
+  $('book-view').hidden = covered || !bookOpen;
   $('settings-view').hidden = !settingsOpen;
   $('guide-view').hidden = !guideOpen;
   $('tabs').hidden = covered;
@@ -109,6 +114,11 @@ function showList(visible) {
   showCurrentScreen();
 }
 
+function showBook(visible) {
+  state.bookOpen = visible;
+  showCurrentScreen();
+}
+
 function showGuide(visible) {
   state.guideOpen = visible;
   state.settingsOpen = false;
@@ -122,6 +132,7 @@ function showView(view) {
   if (view === 'month') state.month = monthOf(state.selectedDate);
   state.view = view;
   state.listOpen = false;
+  state.bookOpen = false;
   showCurrentScreen();
   refresh();
 }
@@ -182,6 +193,7 @@ const tools = {
   showMonth,
   openDay,
   showList,
+  showBook,
 };
 
 applyTheme(getTheme());
@@ -202,6 +214,7 @@ $('notice-open-settings').addEventListener('click', () => showSettings(true));
 $('close-settings').addEventListener('click', () => showSettings(false));
 
 $('close-list').addEventListener('click', () => showList(false));
+$('close-book').addEventListener('click', () => showBook(false));
 $('open-guide').addEventListener('click', () => showGuide(true));
 $('close-guide').addEventListener('click', () => showGuide(false));
 

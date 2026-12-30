@@ -5,7 +5,7 @@ import { addDays, diffDays } from './date.js';
 import {
   SINCE_LIMITS, BACKUP_REMIND_DAYS, PAST_LEARNING_COUNT, RECENT_DAYS,
   MAX_CUSTOM_ITEMS, MAX_NAME_LENGTH, MAX_LINKS_PER_ITEM, GROWTH_STEPS, GROWTH_WORDS, DEFAULT_PETS, SINCE_WORDS,
-  BONUS_STAMP_EVERY, BONUS_STAMPS, MILESTONE,
+  BONUS_STAMP_EVERY, BONUS_STAMPS, MILESTONE, BOOK_COUNT, PET_CHOICES,
 } from './config.js';
 
 // 最後に記録した日から今日まで何日か。記録がなければ null
@@ -52,6 +52,17 @@ export function pickStamp(id) {
 export function milestoneFor(count) {
   if (count === 0 || count % MILESTONE.step !== 0 || count > MILESTONE.max) return null;
   return { count, gold: MILESTONE.gold.includes(count) };
+}
+
+// 図鑑に届く1匹を決める。届かなければ null。
+// source は項目（'reading'、'workout'、追加した項目の id）。取り消して記録し直しても
+// 何匹も増えないように、同じ項目の同じ月には1匹だけにする
+export function collectPet(collected, { source, month, count }, random = Math.random) {
+  if (count < BOOK_COUNT) return null;
+  if (collected.some((entry) => entry.source === source && entry.month === month)) return null;
+  const rest = Object.keys(PET_CHOICES).filter((petId) => !collected.some((entry) => entry.petId === petId));
+  if (rest.length === 0) return null;
+  return { petId: rest[Math.floor(random() * rest.length)], month, source };
 }
 
 // 開くタブを決める。選んでいた項目が隠れたり消えたりしたら、先頭にする

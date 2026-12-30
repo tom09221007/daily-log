@@ -38,7 +38,7 @@ export const CONFETTI_MILESTONE = 110;
 export const CONFETTI_GOLD = 200;
 
 // バックアップファイルの形の版番号。保存する項目を変えたら数字を上げる
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 // 1つの項目に置けるリンクの数。増えすぎると記録の欄が埋もれるため
 export const MAX_LINKS_PER_ITEM = 5;
@@ -70,6 +70,9 @@ export const ITEM_ICONS = {
 // ---------- 育つ絵 ----------
 // 項目ごとの今月の記録がこの回数になると、絵が次の段階に育つ
 export const GROWTH_STEPS = [0, 1, 3, 5, 8];
+
+// 1つの項目で、1か月にこの回数記録すると、図鑑にまだいない1匹が届く
+export const BOOK_COUNT = 8;
 
 // 「あと〇回で△△」の呼び方と、いちばん育ったときの言葉
 export const GROWTH_WORDS = {

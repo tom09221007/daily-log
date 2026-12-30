@@ -14,6 +14,15 @@ const isMinutes = (value) => value === null || (Number.isFinite(value) && value 
 // 古いファイルにはない項目なので、無くてもよい
 const isOptionalFlag = (value) => value === undefined || typeof value === 'boolean';
 const isOptionalPet = (value) => value === undefined || (isText(value) && Object.hasOwn(PET_CHOICES, value));
+// 図鑑。同じ子は2つ入らない
+function isOptionalCollected(value) {
+  if (value === undefined) return true;
+  if (!Array.isArray(value)) return false;
+  const isEntry = (entry) => entry !== null && typeof entry === 'object' && Object.keys(entry).length === 3
+    && typeof entry.petId === 'string' && Object.hasOwn(PET_CHOICES, entry.petId)
+    && /^\d{4}-\d{2}$/.test(entry.month) && isText(entry.source);
+  return value.every(isEntry) && new Set(value.map((entry) => entry.petId)).size === value.length;
+}
 const isSlot = (value) => value === 1 || value === 2;
 const isNumber = (value) => Number.isFinite(value);
 // Object.hasOwn を使うと、'toString' のような元からある名前を通さない
@@ -31,6 +40,7 @@ const SHAPES = {
     hideReading: isOptionalFlag, hideWorkout: isOptionalFlag,
     petReading: isOptionalPet, petWorkout: isOptionalPet,
     petCustom1: isOptionalPet, petCustom2: isOptionalPet,
+    collected: isOptionalCollected,
   },
   customItems: {
     id: isText, slot: isSlot, name: isText, color: isColor, icon: isIcon,
@@ -117,7 +127,7 @@ export function parseBackupText(text) {
   }
   // 古い版は、あとから増えた種類がないだけなので読み込める
   const version = file.schemaVersion;
-  if (![1, 2, SCHEMA_VERSION].includes(version)) {
+  if (![1, 2, 3, SCHEMA_VERSION].includes(version)) {
     throw new Error('版番号が違うため、このアプリでは読み込めません。');
   }
 

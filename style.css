@@ -813,6 +813,20 @@ input::placeholder { color: var(--sub); }
 .milestone b { font-size: 4.5rem; line-height: 1.1; }
 .milestone.gold > span { outline-color: #8a6d00; background: #8a6d00; }
 
+/* ---------- 図鑑 ---------- */
+.since-row .open-book { grid-area: 2 / 3; min-height: 48px; padding: 0 12px; font-size: 0.85rem; }
+.book { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0; padding: 0; list-style: none; }
+.book li { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 142px; padding: 6px; border: 2px solid var(--ink); border-radius: 10px; font-size: 0.8rem; }
+.book li b { font-size: 0.95rem; }
+.book li .pet { width: 100%; height: 80px; }
+.book li.unknown { border: 2px dashed var(--line); color: var(--sub); }
+.book li.unknown b { font-size: 3.2rem; line-height: 1.2; }
+.book-complete { width: 130px; margin: 16px auto; padding: 46px 0; border: 4px double #fff; border-radius: 50%; outline: 6px solid #8a6d00; background: #8a6d00; color: #fff; font-size: 1.1rem; font-weight: bold; text-align: center; transform: rotate(-10deg); }
+.arrival { position: fixed; inset: 0; z-index: 24; display: flex; align-items: center; justify-content: center; width: 100%; border: 0; background: color-mix(in srgb, var(--bg) 88%, transparent); color: var(--ink); }
+.arrival span { display: flex; flex-direction: column; align-items: center; width: 250px; padding: 18px; border: 3px solid var(--seal); border-radius: 12px; background: var(--bg); font-size: 1.1rem; }
+.arrival .pet { width: 150px; height: 124px; }
+.arrival small { margin-top: 6px; color: var(--sub); }
+
 /* ---------- いつもと違うはんこ ---------- */
 .button.record.recorded.bonus { flex-direction: column; writing-mode: horizontal-tb; padding: 2px; font-size: 1rem; line-height: 1.2; text-align: center; filter: none; } /* 小さい字が読めるように、かすれは付けない */
 .bonus small { font-size: 0.65rem; }

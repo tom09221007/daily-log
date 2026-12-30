@@ -91,6 +91,12 @@
 - 読書・運動・追加した項目のそれぞれに、よく使うページのリンクを5件まで置ける。「日」画面のその項目の欄の下にボタンを並べ、押すと別の画面で開く。
 - 設定で、項目・名前（15文字まで）・URL（http か https）を入れて追加する。削除は確認を出す。追加した項目を消すと、そのリンクも消える。
 
+### 図鑑
+
+- 1つの項目で1か月に8回記録すると、まだ持っていない絵が、ランダムで1匹届く。同じ項目の同じ月には1匹だけ（取り消して記録し直しても増えない）。届いた瞬間にお知らせを出す。
+- 「日」画面の各項目の欄の「図鑑」から開き、×で閉じる。届いた順に左上から並べて、名前と年月を出す。まだの枠は「？」と「まだ」だけで、何が入るか分からないようにする。全部そろうと金色の「全部そろった」を出す。
+- 回数は `js/config.js` で変えられる。
+
 ### はんこの楽しみ
 
 - 記録すると、はんこが勢いよく押され、紙吹雪が上から降る。
@@ -170,7 +176,7 @@
 | readings | id、date、title（任意）、comment（任意） |
 | workouts | id、date、bodyPart（任意。画面では「内容」）、minutes（任意） |
 | learnings | id、date、text、source（任意。'reading'、'workout'、追加した項目のid） |
-| settings | lastBackupDate（最後にバックアップした日）、hideReading、hideWorkout（隠すかどうか）、petReading、petWorkout、petCustom1、petCustom2（選んだ絵。任意） |
+| settings | lastBackupDate（最後にバックアップした日）、hideReading、hideWorkout（隠すかどうか）、petReading、petWorkout、petCustom1、petCustom2（選んだ絵。任意）、collected（図鑑。petId、month、source の一覧。任意） |
 | customItems | id、slot（1か2）、name、color、icon、greenDays、yellowDays |
 | customRecords | id、itemId、date、text（任意。画面では「内容」） |
 | links | id、target（'reading'、'workout'、追加した項目のid）、name、url、order（登録した順） |
@@ -180,7 +186,7 @@
 
 ### バックアップと復元
 
-- 全データを1つのJSONファイルに書き出す。データ形式の版番号（schemaVersion、今は3）も入れる。版1と版2のファイルも復元できるようにする。
+- 全データを1つのJSONファイルに書き出す。データ形式の版番号（schemaVersion、今は4）も入れる。版1〜3のファイルも復元できるようにする。
 - 30日書き出していなければ、「日」画面に小さく知らせる。一度も書き出していないときは、最初の記録から30日で知らせる。
 - 復元は、ファイルの中身を確かめ、上書きの確認を出してから行う。
 - 復元に失敗したときは、元のデータをそのまま残す。

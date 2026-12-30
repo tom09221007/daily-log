@@ -29,7 +29,7 @@ test('書き出した内容をそのまま元に戻せる', () => {
 });
 
 test('版番号が入っている', () => {
-  assert.equal(JSON.parse(createBackupText(sampleData())).schemaVersion, 3);
+  assert.equal(JSON.parse(createBackupText(sampleData())).schemaVersion, 4);
 });
 
 test('JSONでないファイルは断る', () => {

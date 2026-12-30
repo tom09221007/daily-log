@@ -27,6 +27,7 @@ const FILES = [
   './js/undo.js',
   './js/swipe.js',
   './js/theme.js',
+  './js/view-book.js',
   './js/view-day.js',
   './js/view-guide.js',
   './js/view-list.js',
