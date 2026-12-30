@@ -3,9 +3,9 @@
 // 画面と保存データが食い違わないようにしている。
 
 import { loadAll, save, remove } from './db.js';
-import { addDays, formatDate } from './date.js';
+import { addDays, formatDate, weekdayOf } from './date.js';
 import {
-  daysSince, sinceLabel, sinceWord, pickTab, sinceLevel, levelByLimits, todosForDay, learningFrom,
+  daysSince, sinceLabel, sinceWord, pickTab, recentDays, sinceLevel, levelByLimits, todosForDay, learningFrom,
   collectLearnings, pickPastLearnings, shouldRemindBackup, firstRecordDate, hiddenRecordKinds, petOf, linksFor,
 } from './rules.js';
 import { renderPet } from './view-pet.js';
@@ -238,6 +238,17 @@ function sinceParts(days, level) {
   return [head, element('div', 'since-word', sinceWord(level))];
 }
 
+// 直近の日を丸で並べる。記録した日は塗り、していない日は枠だけ（色がなくても分かる）
+function renderDots(kind, records, today) {
+  const days = recentDays(records, today);
+  const box = $(`${kind}-dots`);
+  box.setAttribute('aria-label', `直近${days.length}日のうち${days.filter((day) => day.done).length}日記録`);
+  box.replaceChildren(
+    ...days.map((day) => element('span', day.done ? 'dot done' : 'dot', '')),
+    ...days.map((day) => element('span', '', day.date === today ? '今日' : weekdayOf(day.date))),
+  );
+}
+
 // 項目ごとのリンクのボタン
 function renderLinks(config, data) {
   // 追加した項目は、場所ではなく項目の id でリンクを持つ
@@ -275,6 +286,9 @@ function renderRecord(config, data, selectedDate, today) {
   since.replaceChildren(...sinceParts(days, level));
   // 「〇日ぶり」は今日を基準にした数なので、過去の日の画面では紛らわしいから出さない
   since.hidden = selectedDate !== today;
+  // 丸も今日を基準に並べるので、同じように過去の日では出さない
+  renderDots(config.kind, config.recordsOf(data), today);
+  $(`${config.kind}-dots`).hidden = since.hidden;
 
   renderPet(config.kind, petOf(data, config.kind), config.recordsOf(data), today);
   renderLinks(config, data);

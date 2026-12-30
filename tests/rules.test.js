@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   daysSince, sinceLabel, sinceWord, sinceLevel, todosForDay,
-  collectLearnings, learningFrom, pickPastLearnings, pickTab, groupByMonth, shouldRemindBackup, firstRecordDate, dayLines, marksByDate, countByKind, hiddenRecordKinds, countInMonth, growthStage, growthMessage,
+  collectLearnings, learningFrom, pickPastLearnings, pickTab, groupByMonth, recentDays, shouldRemindBackup, firstRecordDate, dayLines, marksByDate, countByKind, hiddenRecordKinds, countInMonth, growthStage, growthMessage,
   levelByLimits, freeSlot, checkItemInput,
 } from '../js/rules.js';
 import { addDays } from '../js/date.js';
@@ -304,4 +304,13 @@ test('学びの一覧は、新しい順に月ごとにまとめる', () => {
     { month: '2027-01', items: [{ date: '2027-01-02' }] },
     { month: '2026-11', items: [{ date: '2026-11-27' }, { date: '2026-11-19' }] },
   ]);
+});
+
+test('直近7日は古い順に並び、記録した日だけ done になる。月や年もまたぐ', () => {
+  const records = [{ date: '2026-12-28' }, { date: '2027-01-02' }, { date: '2026-12-20' }];
+  const days = recentDays(records, '2027-01-02');
+  assert.deepEqual(days.map((day) => day.date), [
+    '2026-12-27', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02',
+  ]);
+  assert.deepEqual(days.map((day) => day.done), [false, true, false, false, false, false, true]);
 });

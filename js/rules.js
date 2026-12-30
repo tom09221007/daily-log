@@ -1,13 +1,21 @@
 // 「どう表示するか」を決めるルール。
 // 画面にも保存にも触らないので、自動テストで確かめられる。
 
-import { diffDays } from './date.js';
+import { addDays, diffDays } from './date.js';
 import {
-  SINCE_LIMITS, BACKUP_REMIND_DAYS, PAST_LEARNING_MIN_DAYS, PAST_LEARNING_COUNT,
+  SINCE_LIMITS, BACKUP_REMIND_DAYS, PAST_LEARNING_MIN_DAYS, PAST_LEARNING_COUNT, RECENT_DAYS,
   MAX_CUSTOM_ITEMS, MAX_NAME_LENGTH, MAX_LINKS_PER_ITEM, GROWTH_STEPS, GROWTH_WORDS, DEFAULT_PETS, SINCE_WORDS,
 } from './config.js';
 
 // 最後に記録した日から今日まで何日か。記録がなければ null
+export function recentDays(records, today) {
+  const done = new Set(records.map((record) => record.date));
+  return Array.from({ length: RECENT_DAYS }, (_, i) => {
+    const date = addDays(today, i - (RECENT_DAYS - 1)); // 古い日から順に並べる
+    return { date, done: done.has(date) };
+  });
+}
+
 export function daysSince(records, today) {
   let latest = null;
   for (const record of records) {

@@ -794,6 +794,11 @@ input::placeholder { color: var(--sub); }
 
 body { overflow-x: clip; } /* 画面がすべる間に、横スクロールが出ないようにする */
 
+/* 直近7日の丸。3列の表の下に、横いっぱいで置く */
+.since-row .dots { grid-column: 1 / -1; justify-self: stretch; display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; row-gap: 4px; margin-top: 8px; color: var(--sub); font-size: 0.75rem; }
+.dot { width: 22px; height: 22px; border: 2px solid var(--accent); border-radius: 50%; }
+.dot.done { background: var(--accent); }
+
 /* ---------- 項目のタブ ---------- */
 
 #item-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; margin: 8px 0 0; }

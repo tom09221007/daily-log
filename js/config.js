@@ -15,6 +15,8 @@ export const BACKUP_REMIND_DAYS = 30;
 
 // 「過去の学び」に選ぶのは、この日数以上前のもの
 export const PAST_LEARNING_MIN_DAYS = 7;
+// 項目の欄に丸で並べる日数。右端が今日
+export const RECENT_DAYS = 7;
 // 1日に「次へ」で見られる件数。多すぎると読み飛ばすので、読み切れる数にする
 export const PAST_LEARNING_COUNT = 5;
 

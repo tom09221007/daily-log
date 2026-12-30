@@ -48,6 +48,10 @@ export function diffDays(from, to) {
   return Math.round((toUtcTime(to) - toUtcTime(from)) / DAY_MS);
 }
 
+export function weekdayOf(dateString) {
+  return WEEKDAYS[new Date(toUtcTime(dateString)).getUTCDay()];
+}
+
 export function formatDate(dateString) {
   const date = new Date(toUtcTime(dateString));
   const weekday = WEEKDAYS[date.getUTCDay()];
