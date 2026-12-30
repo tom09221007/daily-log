@@ -20,6 +20,7 @@
 
   <nav id="tabs" class="choices" aria-label="画面の切り替え">
     <button type="button" class="button" data-view="day">日</button>
+    <button type="button" class="button" data-view="week">週</button>
     <button type="button" class="button" data-view="month">月</button>
   </nav>
 
@@ -110,6 +111,27 @@
         <button type="submit" class="button primary">追加</button>
       </form>
     </section>
+  </main>
+
+  <main id="week-view" hidden>
+    <nav class="date-nav">
+      <button type="button" id="prev-week" class="button">前の週</button>
+      <h2><span id="week-title"></span></h2>
+      <button type="button" id="next-week" class="button">次の週</button>
+    </nav>
+    <div class="choices week-style" role="group" aria-label="週の見せ方">
+      <button type="button" class="button" data-week-style="cards">日ごと</button>
+      <button type="button" class="button" data-week-style="table">表</button>
+    </div>
+    <div id="week-table" hidden>
+      <div class="weekdays" aria-hidden="true">
+        <span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>日</span>
+      </div>
+      <div id="week-columns" class="calendar"></div>
+      <ul id="week-legend" class="legend" aria-label="印の意味（表の上から順）"></ul>
+    </div>
+    <div id="week-list"></div>
+    <p id="week-empty" class="empty">この週の内容はまだありません</p>
   </main>
 
   <main id="month-view" hidden>

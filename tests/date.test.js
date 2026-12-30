@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   toDateString, addDays, diffDays, formatDate, isDateString,
-  monthOf, addMonths, formatMonth, monthDays,
+  weekDays, formatShortDate, monthOf, addMonths, formatMonth, monthDays,
 } from '../js/date.js';
 
 test('日本時間の0時ちょうどで次の日になる', () => {
@@ -58,4 +58,19 @@ test('月曜始まりで、1日の前の空きマスと日付の一覧を作る'
   assert.equal(monthDays('2027-02').blanks, 0);
   // うるう年
   assert.equal(monthDays('2028-02').dates.length, 29);
+});
+
+test('週は月曜始まりで、月や年をまたいで7日分になる', () => {
+  // 2026年12月30日は水曜
+  assert.deepEqual(weekDays('2026-12-30'), [
+    '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31',
+    '2027-01-01', '2027-01-02', '2027-01-03',
+  ]);
+  // 日曜はその週の最後、月曜は最初
+  assert.equal(weekDays('2027-01-03')[0], '2026-12-28');
+  assert.equal(weekDays('2026-12-28')[0], '2026-12-28');
+});
+
+test('週の画面で使う短い日付', () => {
+  assert.equal(formatShortDate('2027-01-03'), '1/3');
 });

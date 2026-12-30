@@ -19,10 +19,12 @@ const FILES = [
   './js/config.js',
   './js/date.js',
   './js/db.js',
+  './js/marks.js',
   './js/rules.js',
   './js/theme.js',
   './js/view-day.js',
   './js/view-month.js',
+  './js/view-week.js',
   './js/view-settings.js',
 ];
 

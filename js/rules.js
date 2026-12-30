@@ -131,6 +131,26 @@ export function shouldRemindBackup({ lastBackupDate, firstRecordDate: firstDate,
   return diffDays(base, today) >= BACKUP_REMIND_DAYS;
 }
 
+// 週の画面で、1日分として出す行。内容が空の記録は行にしない（印で分かるため）
+export function dayLines(data, date) {
+  const onDate = (record) => record.date === date;
+  const lines = [];
+  const addLine = (label, text) => {
+    if (text) lines.push({ label, text });
+  };
+
+  addLine('読書', data.readings.find(onDate)?.title);
+  addLine('運動', data.workouts.find(onDate)?.bodyPart);
+  for (const item of sortBySlot(data.customItems)) {
+    const record = data.customRecords.find((other) => onDate(other) && other.itemId === item.id);
+    addLine(item.name, record?.text);
+  }
+  for (const learning of collectLearnings(data.learnings, data.readings).filter(onDate)) {
+    addLine('学び', learning.text);
+  }
+  return lines;
+}
+
 // カレンダーの印。日付ごとに、どの印を付けるかを調べる。
 // 並びはいつも 読書・運動・TODO・学び の順
 export function marksByDate(data) {

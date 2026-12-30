@@ -93,3 +93,23 @@ export function monthDays(month) {
   }
   return { blanks, dates };
 }
+
+// ---------- 週の画面用 ----------
+
+// その日が入っている週の7日分。月曜始まり
+export function weekDays(dateString) {
+  // getUTCDay() は日曜が0なので、月曜が0になるようにずらす
+  const fromMonday = (new Date(toUtcTime(dateString)).getUTCDay() + 6) % 7;
+  const monday = addDays(dateString, -fromMonday);
+
+  const dates = [];
+  for (let i = 0; i < 7; i++) {
+    dates.push(addDays(monday, i));
+  }
+  return dates;
+}
+
+export function formatShortDate(dateString) {
+  const [, month, day] = dateString.split('-').map(Number);
+  return `${month}/${day}`;
+}

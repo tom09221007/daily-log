@@ -4,6 +4,7 @@ import { loadAll } from './db.js';
 import { todayString, monthOf } from './date.js';
 import { getTheme, applyTheme } from './theme.js';
 import { initDayView, renderDayView, resetDayInputs } from './view-day.js';
+import { initWeekView, renderWeekView } from './view-week.js';
 import { initMonthView, renderMonthView } from './view-month.js';
 import { initSettingsView, renderSettingsView, clearSettingsMessage } from './view-settings.js';
 
@@ -12,7 +13,8 @@ const $ = (id) => document.getElementById(id);
 const state = {
   today: todayString(),
   selectedDate: todayString(),
-  view: 'day', // 'day' か 'month'。開いたときは「日」
+  view: 'day', // 'day'、'week'、'month' のどれか。開いたときは「日」
+  week: todayString(), // 「週」画面で表示している週の中の1日
   month: monthOf(todayString()), // 「月」画面で表示している月
   settingsOpen: false,
   persisted: false,
@@ -27,6 +29,7 @@ async function refresh() {
   try {
     const data = await loadAll();
     renderDayView(data, state);
+    renderWeekView(data, state);
     renderMonthView(data, state);
     renderSettingsView(data, state);
   } catch (error) {
@@ -62,6 +65,7 @@ function moveTo(date) {
 function showCurrentScreen() {
   const { view, settingsOpen } = state;
   $('day-view').hidden = settingsOpen || view !== 'day';
+  $('week-view').hidden = settingsOpen || view !== 'week';
   $('month-view').hidden = settingsOpen || view !== 'month';
   $('settings-view').hidden = !settingsOpen;
   $('tabs').hidden = settingsOpen;
@@ -79,7 +83,8 @@ function showSettings(visible) {
 }
 
 function showView(view) {
-  // 「月」は、いま見ている日が入っている月を開く
+  // 「週」と「月」は、いま見ている日が入っている週や月を開く
+  if (view === 'week') state.week = state.selectedDate;
   if (view === 'month') state.month = monthOf(state.selectedDate);
   state.view = view;
   showCurrentScreen();
@@ -91,7 +96,12 @@ function showMonth(month) {
   refresh();
 }
 
-// カレンダーで日付を押したとき
+function showWeek(date) {
+  state.week = date;
+  refresh();
+}
+
+// 「週」や「月」で日付を押したとき
 function openDay(date) {
   state.view = 'day';
   showCurrentScreen();
@@ -104,6 +114,7 @@ function checkDateChange() {
   if (today === state.today) return;
   document.activeElement?.blur();
   state.today = today;
+  state.week = today;
   state.month = monthOf(today);
   moveTo(today);
 }
@@ -129,6 +140,8 @@ const tools = {
   moveTo,
   selectedDate: () => state.selectedDate,
   month: () => state.month,
+  week: () => state.week,
+  showWeek,
   showMonth,
   openDay,
 };
@@ -136,6 +149,7 @@ const tools = {
 applyTheme(getTheme());
 initDayView(tools);
 initSettingsView(tools);
+initWeekView(tools);
 initMonthView(tools);
 for (const button of document.querySelectorAll('[data-view]')) {
   button.addEventListener('click', () => showView(button.dataset.view));

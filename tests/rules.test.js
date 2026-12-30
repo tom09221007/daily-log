@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   daysSince, sinceLabel, sinceLevel, todosForDay,
-  collectLearnings, pickPastLearning, shouldRemindBackup, firstRecordDate, marksByDate,
+  collectLearnings, pickPastLearning, shouldRemindBackup, firstRecordDate, dayLines, marksByDate,
   levelByLimits, freeSlot, checkItemInput,
 } from '../js/rules.js';
 import { addDays } from '../js/date.js';
@@ -176,4 +176,31 @@ test('追加した項目の記録も、最初の記録の日に数える', () =>
     customRecords: [{ date: '2026-11-01' }],
   };
   assert.equal(firstRecordDate(data), '2026-11-01');
+});
+
+test('週の画面の1日分は、タイトル・内容・自分の項目・学びの順に並ぶ', () => {
+  const data = {
+    readings: [{ id: 'r', date: '2026-12-28', title: '星の地図', comment: '朝に読む' }],
+    workouts: [{ id: 'w', date: '2026-12-28', bodyPart: '散歩', minutes: 30 }],
+    learnings: [{ id: 'l', date: '2026-12-28', text: '週は月曜始まり' }],
+    customItems: [{ id: 'c', slot: 1, name: '英語' }],
+    customRecords: [{ id: 'x', itemId: 'c', date: '2026-12-28', text: '単語' }],
+  };
+  assert.deepEqual(dayLines(data, '2026-12-28'), [
+    { label: '読書', text: '星の地図' },
+    { label: '運動', text: '散歩' },
+    { label: '英語', text: '単語' },
+    { label: '学び', text: '週は月曜始まり' },
+    { label: '学び', text: '朝に読む' },
+  ]);
+  assert.deepEqual(dayLines(data, '2026-12-29'), []);
+});
+
+test('内容が空の記録は、週の画面の行にしない', () => {
+  const data = {
+    readings: [{ id: 'r', date: '2026-12-28', title: '', comment: '' }],
+    workouts: [{ id: 'w', date: '2026-12-28', bodyPart: '', minutes: null }],
+    learnings: [], customItems: [], customRecords: [],
+  };
+  assert.deepEqual(dayLines(data, '2026-12-28'), []);
 });

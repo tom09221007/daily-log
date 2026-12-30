@@ -401,3 +401,43 @@ input::placeholder { color: var(--sub); }
   border-radius: 8px;
   color: #ffffff;
 }
+
+/* ---------- 週の画面 ---------- */
+
+.week-style { margin-bottom: 12px; }
+
+/* 1日分の内容。押すと「日」へ移るので、全体をボタンにする */
+.week-card {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px 14px 9px 12px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.week-card.today { border-width: 2.5px; }
+.week-card:disabled { opacity: 0.35; border-style: dashed; cursor: default; }
+
+.week-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-weight: bold;
+}
+
+.week-marks { display: flex; gap: 3px; }
+.week-marks .mark { width: 22px; height: 21px; }
+
+.week-line { display: block; overflow-wrap: anywhere; font-size: 0.9rem; }
+
+.week-column { gap: 1px; padding-bottom: 3px; }
+.week-column .mark { height: 21px; flex: none; }
