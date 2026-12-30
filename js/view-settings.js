@@ -6,6 +6,7 @@ import { createBackupText, parseBackupText } from './backup.js';
 import { getTheme, setTheme } from './theme.js';
 import { checkItemInput, freeSlot, sortBySlot, mainSettings, petOf, petSettingKey, checkLinkInput, linksFor, canAddLink } from './rules.js';
 import { ITEM_COLORS, ITEM_ICONS, MAX_NAME_LENGTH, PET_CHOICES, MAX_LINKS_PER_ITEM } from './config.js';
+import { setIcon } from './icons.js';
 import { petIcon } from './pet-art.js';
 
 const $ = (id) => document.getElementById(id);
@@ -216,7 +217,7 @@ function renderLinkSettings(data) {
     const deleteButton = document.createElement('button');
     deleteButton.type = 'button';
     deleteButton.className = 'button quiet';
-    deleteButton.textContent = '削除';
+    setIcon(deleteButton, 'trash', '削除');
     deleteButton.addEventListener('click', () => deleteLink(link));
 
     row.append(text, deleteButton);
@@ -313,7 +314,7 @@ function renderItems(items) {
     const deleteButton = document.createElement('button');
     deleteButton.type = 'button';
     deleteButton.className = 'button quiet';
-    deleteButton.textContent = '削除';
+    setIcon(deleteButton, 'trash', '削除');
     deleteButton.addEventListener('click', () => deleteItem(item));
 
     row.append(mark, name, deleteButton);

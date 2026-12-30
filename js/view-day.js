@@ -10,6 +10,7 @@ import {
 } from './rules.js';
 import { renderPet } from './view-pet.js';
 import { ITEM_COLORS, ITEM_ICONS, MAX_CUSTOM_ITEMS } from './config.js';
+import { setIcon } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -188,7 +189,7 @@ function renderTodos(data, selectedDate, today) {
     }, 'button check');
     toggle.setAttribute('aria-label', `${todo.text}を${done ? '未完了に戻す' : '完了にする'}`);
 
-    const deleteButton = button('削除', () => app.run(() => remove('todos', todo.id)), 'button quiet');
+    const deleteButton = setIcon(button('', () => app.run(() => remove('todos', todo.id)), 'button quiet'), 'trash', '削除');
     row.append(toggle, element('span', 'text', todo.text), deleteButton);
     return row;
   });
@@ -312,12 +313,13 @@ function learningRow(item) {
     return row;
   }
 
-  const edit = button('直す', () => {
+  const edit = button('', () => {
     editingId = item.id;
     editingText = item.text;
     app.refresh();
   }, 'button quiet');
-  const deleteButton = button('削除', () => app.run(() => remove('learnings', item.id)), 'button quiet');
+  setIcon(edit, 'pencil', '直す');
+  const deleteButton = setIcon(button('', () => app.run(() => remove('learnings', item.id)), 'button quiet'), 'trash', '削除');
   row.append(element('span', 'text', item.text), edit, deleteButton);
   return row;
 }
