@@ -64,8 +64,8 @@ test('読書のひとことも学びとして集める（空のひとことは�
     { id: 'r2', date: '2027-01-01', comment: '' },
   ];
   assert.deepEqual(collectLearnings(learnings, readings), [
-    { id: 'l1', date: today, text: '学び', fromReading: false, source: '' },
-    { id: 'r1', date: today, text: 'ひとこと', fromReading: true, source: 'reading' },
+    { id: 'l1', date: today, text: '学び', fromReading: false, source: '', createdAt: 0 },
+    { id: 'r1', date: today, text: 'ひとこと', fromReading: true, source: 'reading', createdAt: 0 },
   ]);
 });
 
@@ -297,6 +297,11 @@ test('過去の学びは新しい順に3件ずつめくり、範囲の外のペ�
   assert.equal(pastPage(list, 9).page, 1);
   assert.equal(pastPage(list, -1).page, 0);
   assert.equal(pastPage([], 0).pages, 1);
+});
+
+test('同じ日の学びは、後に書いた方が先に出る（時刻がないものは最後）', () => {
+  const list = [{ date: today }, { date: today, createdAt: 1 }, { date: today, createdAt: 2 }];
+  assert.deepEqual(pastPage(list, 0).items.map((item) => item.createdAt), [2, 1, undefined]);
 });
 
 test('時々変わるはんこは、同じ記録ならいつも同じで、10回に1回くらい出る', () => {

@@ -175,7 +175,11 @@ function saveDetail(config, key, input) {
   app.run(async () => {
     const data = await loadAll();
     const record = config.recordsOf(data).find((item) => item.date === date);
-    if (record) await save(config.store, { ...record, [key]: value });
+    if (!record) return;
+    const changed = { ...record, [key]: value };
+    // ひとことは学びとして並べるので、書き始めた時刻を残す
+    if (key === 'comment') changed.commentAt = value ? record.commentAt || Date.now() : 0;
+    await save(config.store, changed);
   });
 }
 
@@ -201,7 +205,7 @@ export function initDayView(tools) {
   setUpAddForm('todo-form', 'todo-input', 'todos', (text, date) => (
     { text, createdDate: date, completedDate: null }
   ));
-  setUpAddForm('learning-form', 'learning-input', 'learnings', (text, date) => ({ text, date, source: newSource }));
+  setUpAddForm('learning-form', 'learning-input', 'learnings', (text, date) => ({ text, date, source: newSource, createdAt: Date.now() }));
 
   for (const config of RECORDS) {
     $(`${config.kind}-toggle`).addEventListener('click', () => toggleRecord(config));
@@ -446,7 +450,7 @@ function learningRow(data, item) {
   if (item.id === editingId) {
     // 出どころは、直しても残す
     row.append(editForm('学びを直す', (text) => (
-      save('learnings', { id: item.id, date: item.date, text, source: item.source })
+      save('learnings', { id: item.id, date: item.date, text, source: item.source, createdAt: item.createdAt })
     )));
     return row;
   }
@@ -460,7 +464,8 @@ function learningRow(data, item) {
 function renderLearnings(data, selectedDate, today) {
   const all = collectLearnings(data.learnings, data.readings);
 
-  const ofDay = all.filter((item) => item.date === selectedDate);
+  // この欄は入力欄が下にあるので、書いた順（古い順）に並べる
+  const ofDay = all.filter((item) => item.date === selectedDate).sort((a, b) => a.createdAt - b.createdAt);
   $('learning-list').replaceChildren(...ofDay.map((item) => learningRow(data, item)));
   $('learning-empty').hidden = ofDay.length > 0;
 

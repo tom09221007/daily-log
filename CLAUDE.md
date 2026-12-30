@@ -139,6 +139,7 @@
 ### 学び
 
 - 1行で書く。1日に何件でも書ける。後から直したり消したりできる。
+- 「日」画面の欄は書いた順（古い順）、「過去の学び」と一覧は新しい順（同じ日の中も新しい順）に並べる。書いた時刻は並べるためだけに保存し、画面には出さない。
 - 学びを書くとき、何からの学びかを選べる（その他・読書・運動・追加した項目。最初は「その他」で、日を移ると戻る。「その他」には札を付けない）。文の下に札で出し、読書はその日の本のタイトルも出す。「過去の学び」にも出す。
 - 読書の「ひとこと」も学びとして表示する。データは複製せず、表示するときに読書の記録から取り出す。
 - 「過去の学び」は、今日の分を含む全部を新しい日付順に並べ、3件ずつ出す。枠の下の矢印のアイコン（読み上げ用の名前は「前のページ」「次のページ」）でめくる（4件以上のときだけ出す。日を移ると最初のページに戻る）。見出しは枠の外に、付せんにせず文字だけで出し、枠の中に並べる。該当がなければ、同じ場所に「学びを書くと、ここに出ます」と出す。
@@ -174,9 +175,9 @@
 | 種類 | 項目 |
 |---|---|
 | todos | id、text（内容）、createdDate（追加した日）、completedDate（完了した日。未完了はnull） |
-| readings | id、date、title（任意）、comment（任意） |
+| readings | id、date、title（任意）、comment（任意）、commentAt（任意。ひとことを書き始めた時刻） |
 | workouts | id、date、bodyPart（任意。画面では「内容」）、minutes（任意） |
-| learnings | id、date、text、source（任意。'reading'、'workout'、追加した項目のid） |
+| learnings | id、date、text、source（任意。'reading'、'workout'、追加した項目のid）、createdAt（任意。書いた時刻。直しても変えない） |
 | settings | lastBackupDate（最後にバックアップした日）、hideReading、hideWorkout（隠すかどうか）、petReading、petWorkout、petCustom1、petCustom2（選んだ絵。任意）、collected（図鑑。petId、month、source の一覧。任意） |
 | customItems | id、slot（1か2）、name、color、icon、greenDays、yellowDays |
 | customRecords | id、itemId、date、text（任意。画面では「内容」） |

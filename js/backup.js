@@ -13,6 +13,7 @@ const isOptionalDate = (value) => value === null || isDateString(value);
 const isMinutes = (value) => value === null || (Number.isFinite(value) && value >= 0);
 // 古いファイルにはない項目なので、無くてもよい
 const isOptionalFlag = (value) => value === undefined || typeof value === 'boolean';
+const isOptionalTime = (value) => value === undefined || (Number.isFinite(value) && value >= 0);
 const isOptionalPet = (value) => value === undefined || (isText(value) && Object.hasOwn(PET_CHOICES, value));
 // 図鑑。同じ子は2つ入らない
 function isOptionalCollected(value) {
@@ -32,9 +33,9 @@ const isIcon = (value) => isText(value) && Object.hasOwn(ITEM_ICONS, value);
 // 種類ごとの「項目名」と「正しい形かを調べる関数」
 const SHAPES = {
   todos: { id: isText, text: isText, createdDate: isDateString, completedDate: isOptionalDate },
-  readings: { id: isText, date: isDateString, title: isText, comment: isText },
+  readings: { id: isText, date: isDateString, title: isText, comment: isText, commentAt: isOptionalTime },
   workouts: { id: isText, date: isDateString, bodyPart: isText, minutes: isMinutes },
-  learnings: { id: isText, date: isDateString, text: isText },
+  learnings: { id: isText, date: isDateString, text: isText, createdAt: isOptionalTime },
   settings: {
     id: isText, lastBackupDate: isOptionalDate,
     hideReading: isOptionalFlag, hideWorkout: isOptionalFlag,

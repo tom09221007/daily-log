@@ -73,10 +73,13 @@ export function pickTab(kinds, current) {
   return kinds.includes(current) ? current : kinds[0] ?? null;
 }
 
+// 学びの新しい順。同じ日の中は、書いた時刻で比べる（時刻がない記録は、その日のいちばん古い扱い）
+const newestFirst = (a, b) => b.date.localeCompare(a.date) || (b.createdAt ?? 0) - (a.createdAt ?? 0);
+
 // 学びを新しい順に並べて、月ごとにまとめる
 export function groupByMonth(items) {
   const groups = [];
-  for (const item of [...items].sort((a, b) => b.date.localeCompare(a.date))) {
+  for (const item of [...items].sort(newestFirst)) {
     const month = item.date.slice(0, 7); // 'YYYY-MM'
     if (groups.at(-1)?.month !== month) groups.push({ month, items: [] });
     groups.at(-1).items.push(item);
@@ -161,11 +164,13 @@ export function todosForDay(todos, selectedDate, today) {
 export function collectLearnings(learnings, readings) {
   const fromLearnings = learnings.map((item) => ({
     id: item.id, date: item.date, text: item.text, fromReading: false, source: item.source ?? '',
+    createdAt: item.createdAt ?? 0,
   }));
   const fromReadings = readings
     .filter((item) => item.comment)
     .map((item) => ({
       id: item.id, date: item.date, text: item.comment, fromReading: true, source: 'reading',
+      createdAt: item.commentAt ?? 0,
     }));
   return [...fromLearnings, ...fromReadings];
 }
@@ -185,7 +190,7 @@ export function learningFrom(data, { source, date }) {
 // 新しい日付順に並べて、指定のページを取り出す。
 // 学びを消してページが減ることがあるので、番号は範囲の中に直す
 export function pastPage(items, page) {
-  const sorted = [...items].sort((a, b) => b.date.localeCompare(a.date));
+  const sorted = [...items].sort(newestFirst);
   const pages = Math.max(1, Math.ceil(sorted.length / PAST_LEARNING_COUNT));
   const current = Math.min(Math.max(page, 0), pages - 1);
   const start = current * PAST_LEARNING_COUNT;
