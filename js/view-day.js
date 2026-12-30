@@ -50,7 +50,7 @@ for (let slot = 1; slot <= MAX_CUSTOM_ITEMS; slot++) {
     seal: '', // 項目の名前は長いことがあり、はんこに入らないので「済」だけ
     slot,
     store: 'customRecords',
-    buttonText: () => '記録する',
+    buttonText: () => 'やった',
     recordsOf: (data) => {
       const item = itemAt(data, slot);
       return item ? data.customRecords.filter((record) => record.itemId === item.id) : [];
@@ -65,7 +65,7 @@ for (let slot = 1; slot <= MAX_CUSTOM_ITEMS; slot++) {
 }
 
 let app; // app.js から受け取る道具（日付の確認、保存の実行など）
-let editingId = null; // いま直している学びの id
+let editingId = null; // いま直している TODO か学びの id
 let editingText = '';
 let newSource = ''; // これから書く学びの出どころ。'' は「その他」
 let selectedTab = 'reading'; // 開いている項目のタブ。日を移っても変えない
@@ -221,6 +221,45 @@ export function resetDayInputs() {
   $('learning-input').value = '';
 }
 
+// ---------- 直す（TODOと学びで共通） ----------
+
+function editButton(item) {
+  const edit = button('', () => {
+    editingId = item.id;
+    editingText = item.text;
+    app.refresh();
+  }, 'button quiet');
+  return setIcon(edit, 'pencil', '直す');
+}
+
+function editForm(label, saveText) {
+  const form = element('form', 'add-form');
+  const input = element('input');
+  input.type = 'text';
+  input.value = editingText;
+  input.setAttribute('aria-label', label);
+  input.addEventListener('input', () => { editingText = input.value; });
+
+  const submit = setIcon(element('button', 'button quiet'), 'check', '保存');
+  submit.type = 'submit';
+  const cancel = setIcon(button('', () => {
+    editingId = null;
+    app.refresh();
+  }, 'button quiet'), 'close', 'キャンセル');
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const text = editingText.trim();
+    if (!text) return;
+    app.run(async () => {
+      await saveText(text);
+      editingId = null;
+    });
+  });
+  form.append(input, submit, cancel);
+  return form;
+}
+
 // ---------- 表示 ----------
 
 function renderTodos(data, selectedDate, today) {
@@ -239,6 +278,12 @@ function renderTodos(data, selectedDate, today) {
     const done = todo.completedDate !== null;
     const row = element('li', done ? 'row done' : 'row');
 
+    if (todo.id === editingId) {
+      // 追加した日と完了した日は、そのまま残す
+      row.append(editForm('やることを直す', (text) => save('todos', { ...todo, text })));
+      return row;
+    }
+
     // 四角と ✓ は CSS で描くので、ボタンの中に文字は入れない
     const toggle = button('', () => {
       // 今日の画面で押せば今日の完了。過去の画面では取り消しだけができる
@@ -248,7 +293,7 @@ function renderTodos(data, selectedDate, today) {
     toggle.setAttribute('aria-label', `${todo.text}を${done ? '未完了に戻す' : '完了にする'}`);
 
     const deleteButton = setIcon(button('', () => removeWithUndo('todos', todo), 'button quiet'), 'trash', '削除');
-    row.append(toggle, element('span', 'text', todo.text), deleteButton);
+    row.append(toggle, element('span', 'text', todo.text), editButton(todo), deleteButton);
     return row;
   });
   $('todo-list').replaceChildren(...rows);
@@ -397,41 +442,14 @@ function learningRow(data, item) {
   }
 
   if (item.id === editingId) {
-    const form = element('form', 'add-form');
-    const input = element('input');
-    input.type = 'text';
-    input.value = editingText;
-    input.setAttribute('aria-label', '学びを直す');
-    input.addEventListener('input', () => { editingText = input.value; });
-
-    const submit = element('button', 'button primary', '保存');
-    submit.type = 'submit';
-    const cancel = button('やめる', () => {
-      editingId = null;
-      app.refresh();
-    });
-
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const text = editingText.trim();
-      if (!text) return;
-      app.run(async () => {
-        // 出どころは、直しても残す
-        await save('learnings', { id: item.id, date: item.date, text, source: item.source });
-        editingId = null;
-      });
-    });
-    form.append(input, submit, cancel);
-    row.append(form);
+    // 出どころは、直しても残す
+    row.append(editForm('学びを直す', (text) => (
+      save('learnings', { id: item.id, date: item.date, text, source: item.source })
+    )));
     return row;
   }
 
-  const edit = button('', () => {
-    editingId = item.id;
-    editingText = item.text;
-    app.refresh();
-  }, 'button quiet');
-  setIcon(edit, 'pencil', '直す');
+  const edit = editButton(item);
   const deleteButton = setIcon(button('', () => removeWithUndo('learnings', item), 'button quiet'), 'trash', '削除');
   row.append(learningText(data, item), edit, deleteButton);
   return row;

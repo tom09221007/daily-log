@@ -344,13 +344,13 @@ function renameRow(item) {
 
   const submit = document.createElement('button');
   submit.type = 'submit';
-  submit.className = 'button primary';
-  submit.textContent = '保存';
+  submit.className = 'button quiet';
+  setIcon(submit, 'check', '保存');
 
   const cancel = document.createElement('button');
   cancel.type = 'button';
-  cancel.className = 'button';
-  cancel.textContent = 'やめる';
+  cancel.className = 'button quiet';
+  setIcon(cancel, 'close', 'キャンセル');
   cancel.addEventListener('click', () => {
     editingItemId = null;
     showItemError('');
