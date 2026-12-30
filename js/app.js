@@ -186,6 +186,8 @@ const tools = {
 
 applyTheme(getTheme());
 $('splash-date').textContent = formatDate(state.today);
+// 毎日開く人が待たなくて済むように、タイトル画面は押したら消す
+document.querySelector('.splash').addEventListener('click', (event) => event.currentTarget.remove());
 initDayView(tools);
 initSettingsView(tools);
 initWeekView(tools);
