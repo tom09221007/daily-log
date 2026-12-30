@@ -77,7 +77,8 @@ function animalArt(shape, stage, moving) {
   if (stage === 1) return standing(shape, 'idle', moving);
   if (stage === 2) {
     return `<g class="pet-chase">${standing(shape, 'chase', moving)}</g>`
-      + '<circle class="pet-ball" cx="-14" cy="94" r="8"/>';
+      // 模様の線も一緒に弾むように、玉と同じまとまりに入れる
+      + '<g class="pet-ball"><circle cx="-14" cy="94" r="8"/><path class="pet-cut" d="M-19.6 88.4q7 5.6 0 11.2M-8.4 88.4q-7 5.6 0 11.2"/></g>';
   }
   if (stage === 3) {
     const [first, second] = shape.rears ? [[70, 18], [-10, 16]] : [[62, 14], [10, 16]];
