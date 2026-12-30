@@ -33,7 +33,7 @@ export const BONUS_STAMPS = [
 // 節目の演出を出す回数（通算）。step の倍数で、max まで。gold は金色にする回
 export const MILESTONE = { step: 10, max: 100, gold: [50, 100] };
 // 紙吹雪の枚数
-export const CONFETTI_PER_PRESS = 40;
+export const CONFETTI_PER_PRESS = 30;
 export const CONFETTI_MILESTONE = 110;
 export const CONFETTI_GOLD = 200;
 
