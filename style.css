@@ -834,7 +834,8 @@ body { overflow-x: clip; } /* 画面がすべる間に、横スクロールが�
 #past-list p { margin: 0; }
 #past-list .text { line-height: 1.6; }
 #past-list .sub { text-align: right; }
-.past-buttons { display: flex; justify-content: space-between; }
+.past-buttons { display: flex; justify-content: space-between; align-items: center; }
+.past-buttons[hidden] { display: none; }
 .past-buttons .button { color: var(--sat); font-weight: bold; }
 
 .past-empty { margin: 0 0 4px; padding: 14px; border: 1.5px dashed var(--mark-learning); border-radius: 4px; color: var(--sub); font-size: 0.85rem; text-align: center; }

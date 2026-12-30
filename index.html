@@ -85,12 +85,16 @@
     </div>
 
     <section id="past-learning" hidden>
-      <h3><svg class="doodle" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z M14 6l4 4"/></svg>過去の学び</h3>
+      <div class="title-row">
+        <h3><svg class="doodle" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z M14 6l4 4"/></svg>過去の学び</h3>
+        <button type="button" class="button quiet open-list" aria-label="学びの一覧を見る" data-open-list>一覧を見る ›</button>
+      </div>
       <div class="past-box">
         <ul id="past-list" class="list"></ul>
-        <div class="past-buttons">
-          <button type="button" class="button quiet" data-open-list>一覧を見る</button>
-          <button type="button" id="past-more" class="button quiet"></button>
+        <div id="past-pager" class="past-buttons">
+          <button type="button" id="past-prev" class="button quiet arrow" aria-label="前のページ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <span id="past-page"></span>
+          <button type="button" id="past-next" class="button quiet arrow" aria-label="次のページ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
         </div>
       </div>
     </section>
@@ -186,7 +190,6 @@
     <section class="card learning">
       <div class="title-row">
         <h3><svg class="doodle" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z M14 6l4 4"/></svg>学び</h3>
-        <button type="button" id="learning-open-list" class="button quiet open-list" aria-label="学びの一覧を見る" data-open-list hidden>一覧を見る ›</button>
       </div>
       <ul id="learning-list" class="list"></ul>
       <p id="learning-empty" class="empty">まだありません</p>

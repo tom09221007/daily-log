@@ -6,10 +6,10 @@ import { loadAll, save, remove } from './db.js';
 import { addDays, formatDate, weekdayOf } from './date.js';
 import {
   daysSince, sinceLabel, sinceWord, pickTab, recentDays, sinceLevel, levelByLimits, todosForDay, learningFrom,
-  collectLearnings, pickPastLearnings, shouldRemindBackup, firstRecordDate, hiddenRecordKinds, petOf, linksFor,
+  collectLearnings, pastPage, shouldRemindBackup, firstRecordDate, hiddenRecordKinds, petOf, linksFor,
 } from './rules.js';
 import { renderPet } from './view-pet.js';
-import { PAST_LEARNING_SHOWN, ITEM_COLORS, ITEM_ICONS, MAX_CUSTOM_ITEMS } from './config.js';
+import { ITEM_COLORS, ITEM_ICONS, MAX_CUSTOM_ITEMS } from './config.js';
 import { setIcon } from './icons.js';
 import { showUndo } from './undo.js';
 
@@ -67,7 +67,7 @@ let editingId = null; // いま直している学びの id
 let editingText = '';
 let newSource = ''; // これから書く学びの出どころ。'' は「その他」
 let selectedTab = 'reading'; // 開いている項目のタブ。日を移っても変えない
-let pastOpen = false; // 「過去の学び」の残りを開いているか
+let pastIndex = 0; // 「過去の学び」の何ページ目か（0が最初）
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -160,10 +160,12 @@ export function initDayView(tools) {
   $('prev-day').addEventListener('click', () => app.moveTo(addDays(app.selectedDate(), -1)));
   $('next-day').addEventListener('click', () => app.moveTo(addDays(app.selectedDate(), 1)));
 
-  $('past-more').addEventListener('click', () => {
-    pastOpen = !pastOpen;
-    app.refresh();
-  });
+  for (const [id, step] of [['past-prev', -1], ['past-next', 1]]) {
+    $(id).addEventListener('click', () => {
+      pastIndex += step;
+      app.refresh();
+    });
+  }
   for (const node of document.querySelectorAll('[data-open-list]')) {
     node.addEventListener('click', () => app.showList(true));
   }
@@ -186,7 +188,7 @@ export function initDayView(tools) {
 export function resetDayInputs() {
   editingId = null;
   newSource = '';
-  pastOpen = false;
+  pastIndex = 0;
   $('todo-input').value = '';
   $('learning-input').value = '';
 }
@@ -401,25 +403,24 @@ function renderLearnings(data, selectedDate, today) {
 
   renderSources(data);
 
-  const past = pickPastLearnings(all, today);
-  $('past-learning').hidden = past.length === 0;
+  $('past-learning').hidden = all.length === 0;
   // 使い始めは過去の学びがないので、ここに何が出るかを知らせる
-  $('past-empty').hidden = past.length > 0;
-  // 過去の学びの枠がないとき（使い始めの日など）は、学びの欄から一覧を開く
-  $('learning-open-list').hidden = past.length > 0 || all.length === 0;
-  if (past.length === 0) return;
+  $('past-empty').hidden = all.length > 0;
+  if (all.length === 0) return;
 
-  const shown = pastOpen ? past : past.slice(0, PAST_LEARNING_SHOWN);
-  $('past-list').replaceChildren(...shown.map((item) => {
+  const past = pastPage(all, pastIndex);
+  pastIndex = past.page;
+
+  $('past-list').replaceChildren(...past.items.map((item) => {
     const row = element('li');
     const info = [formatDate(item.date), learningFrom(data, item)].filter(Boolean).join('・');
     row.append(element('p', 'text', item.text), element('p', 'sub', info));
     return row;
   }));
-  const rest = past.length - PAST_LEARNING_SHOWN;
-  $('past-more').hidden = rest <= 0;
-  $('past-more').textContent = pastOpen ? 'たたむ ▴' : `あと${rest}件 ▾`;
-  $('past-more').setAttribute('aria-expanded', String(pastOpen));
+  $('past-pager').hidden = past.pages === 1;
+  $('past-page').textContent = `${past.page + 1} / ${past.pages}`;
+  $('past-prev').disabled = past.page === 0;
+  $('past-next').disabled = past.page === past.pages - 1;
 }
 
 // 項目のタブ。出せる項目を横に並べ、選んだ1つの欄だけを出す

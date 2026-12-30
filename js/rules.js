@@ -3,7 +3,7 @@
 
 import { addDays, diffDays } from './date.js';
 import {
-  SINCE_LIMITS, BACKUP_REMIND_DAYS, PAST_LEARNING_MIN_DAYS, PAST_LEARNING_COUNT, RECENT_DAYS,
+  SINCE_LIMITS, BACKUP_REMIND_DAYS, PAST_LEARNING_COUNT, RECENT_DAYS,
   MAX_CUSTOM_ITEMS, MAX_NAME_LENGTH, MAX_LINKS_PER_ITEM, GROWTH_STEPS, GROWTH_WORDS, DEFAULT_PETS, SINCE_WORDS,
 } from './config.js';
 
@@ -152,27 +152,14 @@ export function learningFrom(data, { source, date }) {
   return data.customItems.find((item) => item.id === source)?.name ?? '';
 }
 
-// 文字から決まった数を作る（FNV-1a という方法）。
-// Math.random() だと開くたびに変わってしまうので、代わりに使う。
-function hashText(text) {
-  let hash = 2166136261;
-  for (const char of text) {
-    hash ^= char.codePointAt(0);
-    hash = Math.imul(hash, 16777619);
-  }
-  return hash >>> 0;
-}
-
-// 「今日の日付＋id」の数が小さい順に、決まった件数まで選ぶ。
-// 同じ日なら同じ結果になり、日が変わると別のものが選ばれる。
-export function pickPastLearnings(items, today) {
-  return items
-    .filter((item) => diffDays(item.date, today) >= PAST_LEARNING_MIN_DAYS)
-    // 書いたばかりの学びが隠れないように、今日の分を先にする
-    .sort((a, b) => (b.date === today) - (a.date === today) || hashText(today + a.id) - hashText(today + b.id))
-    .slice(0, PAST_LEARNING_COUNT)
-    // どれを出すかは日替わりで選び、並べるのは新しい日付順にする
-    .sort((a, b) => b.date.localeCompare(a.date));
+// 新しい日付順に並べて、指定のページを取り出す。
+// 学びを消してページが減ることがあるので、番号は範囲の中に直す
+export function pastPage(items, page) {
+  const sorted = [...items].sort((a, b) => b.date.localeCompare(a.date));
+  const pages = Math.max(1, Math.ceil(sorted.length / PAST_LEARNING_COUNT));
+  const current = Math.min(Math.max(page, 0), pages - 1);
+  const start = current * PAST_LEARNING_COUNT;
+  return { items: sorted.slice(start, start + PAST_LEARNING_COUNT), page: current, pages };
 }
 
 export function firstRecordDate(data) {

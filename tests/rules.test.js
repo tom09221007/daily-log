@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   daysSince, sinceLabel, sinceWord, sinceLevel, todosForDay,
-  collectLearnings, learningFrom, pickPastLearnings, pickTab, groupByMonth, recentDays, shouldRemindBackup, firstRecordDate, dayLines, marksByDate, countByKind, hiddenRecordKinds, countInMonth, growthStage, growthMessage,
+  collectLearnings, learningFrom, pastPage, pickTab, groupByMonth, recentDays, shouldRemindBackup, firstRecordDate, dayLines, marksByDate, countByKind, hiddenRecordKinds, countInMonth, growthStage, growthMessage,
   levelByLimits, freeSlot, checkItemInput,
 } from '../js/rules.js';
 import { addDays } from '../js/date.js';
@@ -67,24 +67,6 @@ test('読書のひとことも学びとして集める（空のひとことは�
     { id: 'l1', date: today, text: '学び', fromReading: false, source: '' },
     { id: 'r1', date: today, text: 'ひとこと', fromReading: true, source: 'reading' },
   ]);
-});
-
-test('過去の学びには今日の分も入り、件数が多くても先頭に出る', () => {
-  const old = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((id) => ({ id, date: '2026-01-01' }));
-  const added = { id: 'new', date: today };
-  assert.equal(pickPastLearnings([...old, added], today)[0], added);
-});
-
-test('過去の学びは同じ日なら並び順が違っても同じ、日が変われば入れ替わる', () => {
-  const list = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id, date: '2026-11-01' }));
-  const first = pickPastLearnings(list, today);
-  assert.deepEqual(pickPastLearnings([...list].reverse(), today), first);
-
-  const picked = new Set();
-  for (let i = 0; i < 30; i++) {
-    picked.add(pickPastLearnings(list, addDays(today, i))[0].id);
-  }
-  assert.ok(picked.size >= 3);
 });
 
 test('バックアップのお知らせは、最後の書き出しから30日で出す', () => {
@@ -284,13 +266,6 @@ test('学びの出どころの札', () => {
   assert.equal(from('消した項目のid'), '');
 });
 
-test('過去の学びは、同じものを含めず5件まで選ぶ', () => {
-  const list = Array.from({ length: 8 }, (_, i) => ({ id: `p${i}`, date: '2026-01-01' }));
-  const picked = pickPastLearnings(list, '2026-02-01');
-  assert.equal(picked.length, 5);
-  assert.equal(new Set(picked).size, 5);
-});
-
 test('項目のタブは、選んでいたものがなくなったら先頭にする', () => {
   assert.equal(pickTab(['reading', 'workout'], 'workout'), 'workout');
   assert.equal(pickTab(['workout'], 'reading'), 'workout');
@@ -314,8 +289,12 @@ test('直近7日は古い順に並び、記録した日だけ done になる。�
   assert.deepEqual(days.map((day) => day.done), [false, true, false, false, false, false, true]);
 });
 
-test('過去の学びは新しい日付順に並ぶ', () => {
-  const list = ['2026-12-03', '2026-12-29', '2026-11-15', '2026-12-10', '2026-12-30'].map((date) => ({ id: date, date }));
-  const dates = pickPastLearnings(list, '2026-12-30').map((item) => item.date);
-  assert.deepEqual(dates, ['2026-12-30', '2026-12-29', '2026-12-10', '2026-12-03', '2026-11-15']);
+test('過去の学びは新しい順に3件ずつめくり、範囲の外のページは端に直す', () => {
+  const list = ['2026-12-03', '2026-12-29', '2026-11-15', '2026-12-10'].map((date) => ({ date }));
+  const dates = (page) => pastPage(list, page).items.map((item) => item.date);
+  assert.deepEqual(dates(0), ['2026-12-29', '2026-12-10', '2026-12-03']);
+  assert.deepEqual(dates(1), ['2026-11-15']);
+  assert.equal(pastPage(list, 9).page, 1);
+  assert.equal(pastPage(list, -1).page, 0);
+  assert.equal(pastPage([], 0).pages, 1);
 });
