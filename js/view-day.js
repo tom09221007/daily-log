@@ -15,7 +15,6 @@ import { showUndo } from './undo.js';
 
 const $ = (id) => document.getElementById(id);
 
-// 色だけで状態を伝えないための言葉
 // どの記録も動きは同じなので、違うところだけを並べておく
 const RECORDS = [
   {
@@ -205,25 +204,18 @@ function renderTodos(data, selectedDate, today) {
   $('todo-list').replaceChildren(...rows);
 }
 
-function makeElement(tag, className, text) {
-  const element = document.createElement(tag);
-  element.className = className;
-  element.textContent = text;
-  return element;
-}
-
 // 「大きな数字」と「動物のひとこと」を作る。状態は色とひとことの両方で伝える
 function sinceParts(days, level) {
-  const head = makeElement('div', 'since-head', '');
+  const head = element('div', 'since-head', '');
   if (days > 0) {
-    head.append(makeElement('span', 'since-number', String(days)), '日ぶり');
+    head.append(element('span', 'since-number', String(days)), '日ぶり');
   } else {
     head.textContent = sinceLabel(days); // 「今日やった」か「まだ記録なし」
   }
   // 記録がないときは、ひとことを出さない
   if (days === null) return [head];
 
-  return [head, makeElement('div', 'since-say', sinceSaying(level))];
+  return [head, element('div', 'since-say', sinceSaying(level))];
 }
 
 // 項目ごとのリンクのボタン
@@ -231,7 +223,7 @@ function renderLinks(config, data) {
   // 追加した項目は、場所ではなく項目の id でリンクを持つ
   const target = config.slot ? itemAt(data, config.slot).id : config.kind;
   const buttons = linksFor(data, target).map((link) => {
-    const anchor = makeElement('a', 'button link', `${link.name} ↗`);
+    const anchor = element('a', 'button link', `${link.name} ↗`);
     anchor.href = link.url;
     // 別の画面で開き、開いた先からこのアプリを操作できないようにする
     anchor.target = '_blank';

@@ -59,6 +59,8 @@ function run(task) {
 }
 
 function moveTo(date) {
+  // 入力欄を選んだまま日を移ると、前の日の文字が残り、移った先の記録を上書きしてしまう
+  document.activeElement?.blur();
   state.selectedDate = date;
   resetDayInputs();
   refresh();
@@ -125,7 +127,6 @@ function openDay(date) {
 function checkDateChange() {
   const today = todayString();
   if (today === state.today) return;
-  document.activeElement?.blur();
   state.today = today;
   state.week = today;
   state.month = monthOf(today);

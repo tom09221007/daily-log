@@ -168,6 +168,20 @@ function showLinkError(text) {
   $('link-error').hidden = text === '';
 }
 
+// 保存が終わる前の2回目は受け付けない。2回押しで同じものが2件できないようにする
+function runOnce(form, task) {
+  const button = form.querySelector('[type="submit"]');
+  if (button.disabled) return;
+  button.disabled = true;
+  app.run(async () => {
+    try {
+      await task();
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+
 function addLink(event) {
   event.preventDefault();
   const target = $('link-target').value;
@@ -177,7 +191,7 @@ function addLink(event) {
   showLinkError(problem);
   if (problem) return;
 
-  app.run(async () => {
+  runOnce($('link-form'), async () => {
     if (!canAddLink(await loadAll(), target)) {
       showLinkError(`1つの項目に置けるのは${MAX_LINKS_PER_ITEM}件までです。`);
       return;
@@ -279,7 +293,7 @@ function addItem(event) {
   showItemError(problem);
   if (problem) return;
 
-  app.run(async () => {
+  runOnce(form, async () => {
     const slot = freeSlot((await loadAll()).customItems);
     if (slot === null) return;
     await save('customItems', { id: crypto.randomUUID(), slot, ...input });
