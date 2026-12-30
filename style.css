@@ -246,15 +246,24 @@ input::placeholder { color: var(--sub); }
 
 .row.done .text { text-decoration: line-through; color: var(--sub); }
 
-.since { margin: 0 0 6px; font-weight: bold; }
+.since {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 8px;
+  margin: 0;
+  font-weight: bold;
+}
+.since-head, .since-word { grid-column: 1; }
 .since-head { font-size: 1rem; }
 .since-number { font-size: 2.6rem; line-height: 1; margin-right: 2px; }
 .since-word { font-size: 0.85rem; }
 /* 吹き出し。右下の角だけ小さくして、隣の動物が話しているように見せる */
 .since-say {
-  width: fit-content;
-  margin: 6px 0 0 auto;
-  padding: 6px 12px;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  padding: 6px 10px;
   border: 1.5px solid var(--ink);
   border-radius: 16px 16px 4px 16px;
   color: var(--ink);
@@ -488,7 +497,7 @@ input::placeholder { color: var(--sub); }
 
 /* ---------- 育つ絵 ---------- */
 
-.since-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+.since-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
 .since-row .since { flex: 1; min-width: 0; }
 .growth { margin: 0 0 8px; text-align: right; }
 
