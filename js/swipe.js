@@ -19,13 +19,20 @@ export function swipeDirection(dx, dy) {
   return dx < 0 ? 'next' : 'prev';
 }
 
+// 入力欄からなぞったときに、移らないかどうか。
+// カーソルが出ている欄は、文字を動かす操作。追加や直しの欄の書きかけは、移ると消えてしまう
+export function blocksSwipe(field, focused) {
+  if (!field) return false;
+  return field === focused || Boolean(field.value && field.closest('.add-form'));
+}
+
 export function initSwipe() {
   let start = null;
 
   document.addEventListener('touchstart', (event) => {
-    // 指2本は拡大の操作。入力欄の上は、カーソルを動かす操作
-    const typing = event.target.closest('input, textarea, select');
-    start = event.touches.length === 1 && !typing
+    // 指2本は拡大の操作
+    const field = event.target.closest('input, textarea, select');
+    start = event.touches.length === 1 && !blocksSwipe(field, document.activeElement)
       ? { x: event.touches[0].clientX, y: event.touches[0].clientY }
       : null;
   }, { passive: true });
