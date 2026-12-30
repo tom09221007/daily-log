@@ -533,6 +533,24 @@ input::placeholder { color: var(--sub); }
 .button.icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 48px; min-height: 48px; padding: 0; }
 .icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
+/* 削除の直後に、画面の下に出す帯。片手で押せる位置にする */
+.undo {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  max-width: 488px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 8px 8px 16px;
+  background: var(--bg);
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+}
+
 /* ---------- 最初の説明 ---------- */
 
 .button.wide { width: 100%; }

@@ -23,6 +23,7 @@ const FILES = [
   './js/pet-art.js',
   './js/rules.js',
   './js/icons.js',
+  './js/undo.js',
   './js/swipe.js',
   './js/theme.js',
   './js/view-day.js',

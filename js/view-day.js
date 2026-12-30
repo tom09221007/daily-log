@@ -11,6 +11,7 @@ import {
 import { renderPet } from './view-pet.js';
 import { ITEM_COLORS, ITEM_ICONS, MAX_CUSTOM_ITEMS } from './config.js';
 import { setIcon } from './icons.js';
+import { showUndo } from './undo.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -79,6 +80,14 @@ function button(text, onClick, className = 'button') {
 }
 
 // ---------- 操作 ----------
+
+// 消して、「元に戻す」を出す。同じ id のまま保存し直すので、元の状態に戻る
+function removeWithUndo(store, item) {
+  app.run(async () => {
+    await remove(store, item.id);
+    showUndo(() => app.run(() => save(store, item)));
+  });
+}
 
 // 1行の入力欄から追加する。
 // 先に欄を空にするのは、続けて2回押しても2件にならないようにするため。
@@ -189,7 +198,7 @@ function renderTodos(data, selectedDate, today) {
     }, 'button check');
     toggle.setAttribute('aria-label', `${todo.text}を${done ? '未完了に戻す' : '完了にする'}`);
 
-    const deleteButton = setIcon(button('', () => app.run(() => remove('todos', todo.id)), 'button quiet'), 'trash', '削除');
+    const deleteButton = setIcon(button('', () => removeWithUndo('todos', todo), 'button quiet'), 'trash', '削除');
     row.append(toggle, element('span', 'text', todo.text), deleteButton);
     return row;
   });
@@ -319,7 +328,7 @@ function learningRow(item) {
     app.refresh();
   }, 'button quiet');
   setIcon(edit, 'pencil', '直す');
-  const deleteButton = setIcon(button('', () => app.run(() => remove('learnings', item.id)), 'button quiet'), 'trash', '削除');
+  const deleteButton = setIcon(button('', () => removeWithUndo('learnings', item), 'button quiet'), 'trash', '削除');
   row.append(element('span', 'text', item.text), edit, deleteButton);
   return row;
 }
