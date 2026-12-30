@@ -2,6 +2,8 @@
 
 import { loadAll } from './db.js';
 import { todayString, monthOf } from './date.js';
+import { renderPlant } from './view-plant.js';
+import { shouldShowGuide, markGuideSeen } from './view-guide.js';
 import { getTheme, applyTheme } from './theme.js';
 import { initDayView, renderDayView, resetDayInputs } from './view-day.js';
 import { initWeekView, renderWeekView } from './view-week.js';
@@ -17,6 +19,7 @@ const state = {
   week: todayString(), // 「週」画面で表示している週の中の1日
   month: monthOf(todayString()), // 「月」画面で表示している月
   settingsOpen: false,
+  guideOpen: false,
   persisted: false,
 };
 
@@ -29,6 +32,7 @@ async function refresh() {
   try {
     const data = await loadAll();
     renderDayView(data, state);
+    renderPlant(data, state);
     renderWeekView(data, state);
     renderMonthView(data, state);
     renderSettingsView(data, state);
@@ -63,13 +67,16 @@ function moveTo(date) {
 
 // state の内容に合わせて、出す画面を1つだけ選ぶ
 function showCurrentScreen() {
-  const { view, settingsOpen } = state;
-  $('day-view').hidden = settingsOpen || view !== 'day';
-  $('week-view').hidden = settingsOpen || view !== 'week';
-  $('month-view').hidden = settingsOpen || view !== 'month';
+  const { view, settingsOpen, guideOpen } = state;
+  // 設定と最初の説明を開いている間は、ほかの画面とボタンを隠す
+  const covered = settingsOpen || guideOpen;
+  $('day-view').hidden = covered || view !== 'day';
+  $('week-view').hidden = covered || view !== 'week';
+  $('month-view').hidden = covered || view !== 'month';
   $('settings-view').hidden = !settingsOpen;
-  $('tabs').hidden = settingsOpen;
-  $('open-settings').hidden = settingsOpen;
+  $('guide-view').hidden = !guideOpen;
+  $('tabs').hidden = covered;
+  $('open-settings').hidden = covered;
   for (const button of document.querySelectorAll('[data-view]')) {
     button.setAttribute('aria-pressed', String(button.dataset.view === view));
   }
@@ -79,6 +86,13 @@ function showCurrentScreen() {
 function showSettings(visible) {
   state.settingsOpen = visible;
   clearSettingsMessage();
+  showCurrentScreen();
+}
+
+function showGuide(visible) {
+  state.guideOpen = visible;
+  state.settingsOpen = false;
+  if (!visible) markGuideSeen();
   showCurrentScreen();
 }
 
@@ -159,12 +173,21 @@ $('open-settings').addEventListener('click', () => showSettings(true));
 $('notice-open-settings').addEventListener('click', () => showSettings(true));
 $('close-settings').addEventListener('click', () => showSettings(false));
 
+$('open-guide').addEventListener('click', () => showGuide(true));
+$('close-guide').addEventListener('click', () => showGuide(false));
+
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') checkDateChange();
 });
 window.addEventListener('focus', checkDateChange);
 
 refresh();
+// 初めての人には、説明を先に出す
+loadAll()
+  .then((data) => {
+    if (shouldShowGuide(data)) showGuide(true);
+  })
+  .catch((error) => console.error(error));
 showAppName().catch((error) => console.error(error));
 requestPersist()
   .then((persisted) => {

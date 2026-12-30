@@ -95,3 +95,19 @@ test('追加した項目の形がおかしいファイルは断る', () => {
     assert.throws(() => parseBackupText(broken(change)), /こわれています/);
   }
 });
+
+test('読書と運動を隠す設定も、書き出して戻せる', () => {
+  const data = {
+    todos: [], readings: [], workouts: [], learnings: [], customItems: [], customRecords: [],
+    settings: [{ id: 'main', lastBackupDate: null, hideReading: true, hideWorkout: false }],
+  };
+  assert.deepEqual(parseBackupText(createBackupText(data)).settings, data.settings);
+});
+
+test('隠す設定が文字などになっているファイルは読み込まない', () => {
+  const data = {
+    todos: [], readings: [], workouts: [], learnings: [], customItems: [], customRecords: [],
+    settings: [{ id: 'main', lastBackupDate: null, hideReading: 'yes' }],
+  };
+  assert.throws(() => parseBackupText(createBackupText(data)));
+});

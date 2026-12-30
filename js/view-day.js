@@ -6,7 +6,7 @@ import { loadAll, save, remove } from './db.js';
 import { addDays, formatDate } from './date.js';
 import {
   daysSince, sinceLabel, sinceLevel, levelByLimits, todosForDay,
-  collectLearnings, pickPastLearning, shouldRemindBackup, firstRecordDate,
+  collectLearnings, pickPastLearning, shouldRemindBackup, firstRecordDate, hiddenRecordKinds,
 } from './rules.js';
 import { ITEM_COLORS, ITEM_ICONS, MAX_CUSTOM_ITEMS } from './config.js';
 
@@ -205,6 +205,10 @@ function renderRecord(config, data, selectedDate, today) {
     $(`${config.kind}-name`).textContent = item.name;
     $(`${config.kind}-icon`).setAttribute('d', ITEM_ICONS[item.icon].d);
     $(`${config.kind}-toggle`).style.setProperty('--item', ITEM_COLORS[item.color].value);
+  }
+
+  if (!config.slot) {
+    $(`${config.kind}-card`).hidden = hiddenRecordKinds(data).has(config.kind);
   }
 
   const days = daysSince(config.recordsOf(data), today);

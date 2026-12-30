@@ -4,7 +4,7 @@
 import { diffDays } from './date.js';
 import {
   SINCE_LIMITS, BACKUP_REMIND_DAYS, PAST_LEARNING_MIN_DAYS,
-  MAX_CUSTOM_ITEMS, MAX_NAME_LENGTH,
+  MAX_CUSTOM_ITEMS, MAX_NAME_LENGTH, PLANT_STAGES,
 } from './config.js';
 
 // 最後に記録した日から今日まで何日か。記録がなければ null
@@ -131,6 +131,43 @@ export function shouldRemindBackup({ lastBackupDate, firstRecordDate: firstDate,
   return diffDays(base, today) >= BACKUP_REMIND_DAYS;
 }
 
+// 設定の内容。まだ保存していない項目は、初めの値で補う
+export function mainSettings(data) {
+  return {
+    id: 'main', lastBackupDate: null, hideReading: false, hideWorkout: false,
+    ...data.settings?.[0],
+  };
+}
+
+// 隠している記録の種類。表示を消すだけで、記録は残る
+export function hiddenRecordKinds(data) {
+  const settings = mainSettings(data);
+  const hidden = new Set();
+  if (settings.hideReading) hidden.add('reading');
+  if (settings.hideWorkout) hidden.add('workout');
+  return hidden;
+}
+
+// 育つ絵のための、今月の記録の数。隠した記録も数える（育った絵が急に戻らないように）
+export function monthRecordCount(data, month) {
+  const records = [...data.readings, ...data.workouts, ...data.customRecords];
+  return records.filter((record) => record.date.startsWith(month)).length;
+}
+
+export function plantStage(count) {
+  let stage = 0;
+  PLANT_STAGES.forEach((step, index) => {
+    if (count >= step.min) stage = index;
+  });
+  return { stage, next: PLANT_STAGES[stage + 1] ?? null };
+}
+
+export function plantMessage(count) {
+  const { next } = plantStage(count);
+  const tail = next ? `あと${next.min - count}回で${next.name}` : '花が咲きました';
+  return `今月 ${count}回・${tail}`;
+}
+
 // 週の画面で、1日分として出す行。内容が空の記録は行にしない（印で分かるため）
 export function dayLines(data, date) {
   const onDate = (record) => record.date === date;
@@ -139,8 +176,9 @@ export function dayLines(data, date) {
     if (text) lines.push({ label, text });
   };
 
-  addLine('読書', data.readings.find(onDate)?.title);
-  addLine('運動', data.workouts.find(onDate)?.bodyPart);
+  const hidden = hiddenRecordKinds(data);
+  if (!hidden.has('reading')) addLine('読書', data.readings.find(onDate)?.title);
+  if (!hidden.has('workout')) addLine('運動', data.workouts.find(onDate)?.bodyPart);
   for (const item of sortBySlot(data.customItems)) {
     const record = data.customRecords.find((other) => onDate(other) && other.itemId === item.id);
     addLine(item.name, record?.text);

@@ -1,7 +1,7 @@
 // 「月」画面の表示と操作。カレンダーに記録の印だけを出す。
 
 import { monthDays, monthOf, addMonths, formatMonth, formatDate, weekendOf } from './date.js';
-import { marksByDate, countByKind } from './rules.js';
+import { marksByDate, countByKind, hiddenRecordKinds } from './rules.js';
 import { markElement, markSlots } from './marks.js';
 
 const $ = (id) => document.getElementById(id);
@@ -73,7 +73,7 @@ export function renderMonthView(data, { month, today }) {
   $('month-title').textContent = formatMonth(month);
   $('next-month').disabled = month >= monthOf(today);
 
-  const slots = markSlots(data.customItems);
+  const slots = markSlots(data.customItems, hiddenRecordKinds(data));
   const marks = marksByDate(data);
   const { blanks, dates } = monthDays(month);
 

@@ -4,7 +4,7 @@ import { loadAll, save, replaceAll, removeCustomItem } from './db.js';
 import { formatDate, todayString } from './date.js';
 import { createBackupText, parseBackupText } from './backup.js';
 import { getTheme, setTheme } from './theme.js';
-import { checkItemInput, freeSlot, sortBySlot } from './rules.js';
+import { checkItemInput, freeSlot, sortBySlot, mainSettings } from './rules.js';
 import { ITEM_COLORS, ITEM_ICONS, MAX_NAME_LENGTH } from './config.js';
 
 const $ = (id) => document.getElementById(id);
@@ -29,8 +29,8 @@ function downloadFile(fileName, text) {
 function exportBackup() {
   app.run(async () => {
     const today = todayString();
-    const settings = { id: 'main', lastBackupDate: today };
     const data = await loadAll();
+    const settings = { ...mainSettings(data), lastBackupDate: today };
     // ファイルの中にも「今日書き出した」と記録しておく
     data.settings = [settings];
     downloadFile(`hibi-backup-${today}.json`, createBackupText(data));
@@ -71,6 +71,24 @@ function renderThemeChoices() {
   for (const button of document.querySelectorAll('[data-theme-choice]')) {
     const selected = button.dataset.themeChoice === getTheme();
     button.setAttribute('aria-pressed', String(selected));
+  }
+}
+
+// ---------- 表示する記録 ----------
+
+function toggleHidden(key) {
+  app.run(async () => {
+    const settings = mainSettings(await loadAll());
+    await save('settings', { ...settings, [key]: !settings[key] });
+  });
+}
+
+function renderRecordChoices(data) {
+  const settings = mainSettings(data);
+  for (const button of document.querySelectorAll('[data-record-kind]')) {
+    const shown = !settings[button.dataset.recordKind];
+    button.textContent = `${button.dataset.name}：${shown ? '表示' : '隠す'}`;
+    button.setAttribute('aria-pressed', String(shown));
   }
 }
 
@@ -185,6 +203,9 @@ export function initSettingsView(tools) {
   });
   addChoices('item-icons', 'item-icon', ITEM_ICONS, (icon) => iconElement(icon.d));
   $('item-form').addEventListener('submit', addItem);
+  for (const button of document.querySelectorAll('[data-record-kind]')) {
+    button.addEventListener('click', () => toggleHidden(button.dataset.recordKind));
+  }
 
   for (const button of document.querySelectorAll('[data-theme-choice]')) {
     button.addEventListener('click', () => {
@@ -204,6 +225,7 @@ export function clearSettingsMessage() {
 }
 
 export function renderSettingsView(data, { persisted }) {
+  renderRecordChoices(data);
   renderItems(data.customItems);
 
   const lastDate = data.settings[0]?.lastBackupDate;

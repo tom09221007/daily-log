@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   daysSince, sinceLabel, sinceLevel, todosForDay,
-  collectLearnings, pickPastLearning, shouldRemindBackup, firstRecordDate, dayLines, marksByDate, countByKind,
+  collectLearnings, pickPastLearning, shouldRemindBackup, firstRecordDate, dayLines, marksByDate, countByKind, hiddenRecordKinds, monthRecordCount, plantStage, plantMessage,
   levelByLimits, freeSlot, checkItemInput,
 } from '../js/rules.js';
 import { addDays } from '../js/date.js';
@@ -224,4 +224,40 @@ test('期間の件数は、記録の日数・完了したTODOの数・学びの�
   assert.deepEqual(countByKind(data, ['2026-12-28', '2026-12-29']), {
     reading: 1, workout: 0, todo: 2, learning: 2, c: 1,
   });
+});
+
+test('隠す設定は、指定がなければ表示する', () => {
+  assert.deepEqual([...hiddenRecordKinds({ settings: [] })], []);
+  assert.deepEqual(
+    [...hiddenRecordKinds({ settings: [{ id: 'main', hideReading: true, hideWorkout: false }] })],
+    ['reading'],
+  );
+});
+
+test('隠した読書と運動は、週の画面の行に出さない。ひとことは学びとして残る', () => {
+  const data = {
+    readings: [{ id: 'r', date: '2026-12-28', title: '本', comment: 'ひとこと' }],
+    workouts: [{ id: 'w', date: '2026-12-28', bodyPart: '散歩' }],
+    learnings: [], customItems: [], customRecords: [],
+    settings: [{ id: 'main', hideReading: true, hideWorkout: true }],
+  };
+  assert.deepEqual(dayLines(data, '2026-12-28'), [{ label: '学び', text: 'ひとこと' }]);
+});
+
+test('今月の記録は、読書・運動・自分の項目を数える', () => {
+  const data = {
+    readings: [{ date: '2026-12-01' }, { date: '2026-11-30' }],
+    workouts: [{ date: '2026-12-31' }],
+    customRecords: [{ date: '2026-12-15' }],
+  };
+  assert.equal(monthRecordCount(data, '2026-12'), 3);
+  assert.equal(monthRecordCount(data, '2027-01'), 0);
+});
+
+test('植物は 0・1・5・10・20回で育つ', () => {
+  const stages = [0, 1, 4, 5, 9, 10, 19, 20, 50].map((count) => plantStage(count).stage);
+  assert.deepEqual(stages, [0, 1, 1, 2, 2, 3, 3, 4, 4]);
+  assert.equal(plantMessage(7), '今月 7回・あと3回でつぼみ');
+  assert.equal(plantMessage(0), '今月 0回・あと1回で芽');
+  assert.equal(plantMessage(20), '今月 20回・花が咲きました');
 });

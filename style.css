@@ -456,3 +456,58 @@ input::placeholder { color: var(--sub); }
 
 .day.tint-sat, .week-card.tint-sat { background: var(--sat-bg); }
 .day.tint-sun, .week-card.tint-sun { background: var(--sun-bg); }
+
+/* ---------- 歯車のボタン ---------- */
+
+.header .button.gear { display: flex; align-items: center; justify-content: center; width: 48px; padding: 0; }
+.gear svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+
+/* ---------- 最初の説明 ---------- */
+
+.button.wide { width: 100%; }
+
+/* ---------- 育つ絵 ---------- */
+
+.plant { text-align: center; padding-bottom: 8px; }
+.plant p { margin: 0; }
+.plant svg {
+  width: 130px;
+  height: 108px;
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.plant .leaf { fill: var(--green); fill-opacity: 0.25; }
+.plant .bloom { stroke: var(--sun); fill: var(--reading); }
+.plant .center { stroke: var(--yellow); fill: var(--marker); }
+.plant .soil { stroke: var(--ink); }
+
+/* 段階に合わせて、描いてある部分を出す。0は土だけ */
+.plant [class*="from-"], .plant .only-3 { display: none; }
+.plant:not([data-stage="0"]) .from-1 { display: inline; }
+.plant[data-stage="2"] .from-2, .plant[data-stage="3"] .from-2, .plant[data-stage="4"] .from-2 { display: inline; }
+.plant[data-stage="3"] .from-3, .plant[data-stage="4"] .from-3 { display: inline; }
+.plant[data-stage="3"] .only-3 { display: inline; }
+.plant[data-stage="4"] .from-4 { display: inline; }
+
+/* ふだんはゆっくり揺れて、記録が増えた瞬間はぴょこんと伸びる */
+.plant-sway, .plant-body { transform-origin: 60px 93px; }
+.plant-sway { animation: sway 3.2s ease-in-out infinite; }
+.plant.pop .plant-body { animation: pop 0.6s ease-out; }
+
+@keyframes sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+@keyframes pop {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.15, 1.25); }
+  70% { transform: scale(0.95); }
+}
+
+/* スマホで「動きを減らす」にしているときは止める */
+@media (prefers-reduced-motion: reduce) {
+  .plant-sway, .plant.pop .plant-body { animation: none; }
+}

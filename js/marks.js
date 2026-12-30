@@ -31,10 +31,10 @@ export function markElement(mark) {
 
 // マスに並べる順の一覧。追加した項目がなければ4つ、あれば3段目の2つを足す。
 // 空いている場所は null にして、位置がずれないようにする
-export function markSlots(customItems) {
-  if (customItems.length === 0) return MARKS;
+export function markSlots(customItems, hidden = new Set()) {
+  const slots = MARKS.map((mark) => (hidden.has(mark.kind) ? null : mark));
+  if (customItems.length === 0) return slots;
 
-  const slots = [...MARKS];
   const items = sortBySlot(customItems);
   for (let slot = 1; slot <= MAX_CUSTOM_ITEMS; slot++) {
     const item = items.find((other) => other.slot === slot);

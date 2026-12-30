@@ -11,6 +11,8 @@ const BROKEN_MESSAGE = 'ファイルの中身がこわれています。';
 const isText = (value) => typeof value === 'string';
 const isOptionalDate = (value) => value === null || isDateString(value);
 const isMinutes = (value) => value === null || (Number.isFinite(value) && value >= 0);
+// 古いファイルにはない項目なので、無くてもよい
+const isOptionalFlag = (value) => value === undefined || typeof value === 'boolean';
 const isSlot = (value) => value === 1 || value === 2;
 const isNumber = (value) => Number.isFinite(value);
 // Object.hasOwn を使うと、'toString' のような元からある名前を通さない
@@ -23,7 +25,10 @@ const SHAPES = {
   readings: { id: isText, date: isDateString, title: isText, comment: isText },
   workouts: { id: isText, date: isDateString, bodyPart: isText, minutes: isMinutes },
   learnings: { id: isText, date: isDateString, text: isText },
-  settings: { id: isText, lastBackupDate: isOptionalDate },
+  settings: {
+    id: isText, lastBackupDate: isOptionalDate,
+    hideReading: isOptionalFlag, hideWorkout: isOptionalFlag,
+  },
   customItems: {
     id: isText, slot: isSlot, name: isText, color: isColor, icon: isIcon,
     greenDays: isNumber, yellowDays: isNumber,
@@ -47,7 +52,7 @@ function checkList(list, shape) {
     const clean = {};
     for (const [key, isValid] of Object.entries(shape)) {
       if (!isValid(item[key])) throw new Error(BROKEN_MESSAGE);
-      clean[key] = item[key];
+      if (item[key] !== undefined) clean[key] = item[key];
     }
 
     if (ids.has(clean.id)) throw new Error(BROKEN_MESSAGE);

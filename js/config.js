@@ -39,3 +39,13 @@ export const ITEM_ICONS = {
   leaf: { name: '葉っぱ', d: 'M5 19Q4 5 20 4q0 16-15 15z M5 19l9-9' },
   moon: { name: '月', d: 'M14 3a9 9 0 1 0 7 13 8 8 0 0 1-7-13z' },
 };
+
+// ---------- 育つ絵 ----------
+// 今月の記録がこの回数になると、絵が次の段階に育つ
+export const PLANT_STAGES = [
+  { min: 0, name: '土' },
+  { min: 1, name: '芽' },
+  { min: 5, name: '葉' },
+  { min: 10, name: 'つぼみ' },
+  { min: 20, name: '花' },
+];

@@ -2,7 +2,7 @@
 // 「日ごと」（1日を1枚にする）と「表」（印を横に並べる）を切り替えられる。
 
 import { weekDays, addDays, formatDate, formatShortDate, weekendOf } from './date.js';
-import { marksByDate, dayLines, countByKind } from './rules.js';
+import { marksByDate, dayLines, countByKind, hiddenRecordKinds } from './rules.js';
 import { markElement, markSlots } from './marks.js';
 
 const $ = (id) => document.getElementById(id);
@@ -104,7 +104,7 @@ export function renderWeekView(data, { week, today }) {
   const isTable = weekStyle === 'table';
   $('week-table').hidden = !isTable;
 
-  const slots = markSlots(data.customItems);
+  const slots = markSlots(data.customItems, hiddenRecordKinds(data));
   const marks = marksByDate(data);
   const kindsOf = (date) => marks.get(date) ?? [];
 
