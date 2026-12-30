@@ -14,10 +14,6 @@ import { ITEM_COLORS, ITEM_ICONS, MAX_CUSTOM_ITEMS } from './config.js';
 const $ = (id) => document.getElementById(id);
 
 // 色だけで状態を伝えないための言葉
-const LEVEL_WORDS = { green: '順調', yellow: 'そろそろ', red: 'あいています', none: '' };
-// 色が分からなくても区別できるように、状態ごとに違う形の印を付ける
-const LEVEL_MARKS = { green: '◎', yellow: '△', red: '！' };
-
 // どの記録も動きは同じなので、違うところだけを並べておく
 const RECORDS = [
   {
@@ -206,7 +202,7 @@ function makeElement(tag, className, text) {
   return element;
 }
 
-// 「大きな数字」「印と言葉」「動物のひとこと」の順に作る
+// 「大きな数字」と「動物のひとこと」を作る。状態は色とひとことの両方で伝える
 function sinceParts(days, level) {
   const head = makeElement('div', 'since-head', '');
   if (days > 0) {
@@ -214,14 +210,10 @@ function sinceParts(days, level) {
   } else {
     head.textContent = sinceLabel(days); // 「今日やった」か「まだ記録なし」
   }
-  // 記録がないときは、言葉もひとことも出さない
+  // 記録がないときは、ひとことを出さない
   if (days === null) return [head];
 
-  const mark = makeElement('span', '', `${LEVEL_MARKS[level]} `);
-  mark.setAttribute('aria-hidden', 'true');
-  const word = makeElement('div', 'since-word', '');
-  word.append(mark, LEVEL_WORDS[level]);
-  return [head, word, makeElement('div', 'since-say', sinceSaying(level))];
+  return [head, makeElement('div', 'since-say', sinceSaying(level))];
 }
 
 function renderRecord(config, data, selectedDate, today) {
