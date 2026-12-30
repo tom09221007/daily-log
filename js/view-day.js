@@ -270,7 +270,7 @@ function renderRecord(config, data, selectedDate, today) {
   const record = config.recordsOf(data).find((item) => item.date === selectedDate);
   const toggle = $(`${config.kind}-toggle`);
   const doneText = config.slot ? '記録した' : config.buttonText();
-  toggle.textContent = record ? `✓ ${doneText}（取り消す）` : config.buttonText();
+  toggle.textContent = record ? `✓ ${doneText}\n（取り消す）` : config.buttonText();
   toggle.classList.toggle('recorded', Boolean(record));
   toggle.setAttribute('aria-pressed', String(Boolean(record)));
 
