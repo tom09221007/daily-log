@@ -239,7 +239,7 @@ function renderRecord(config, data, selectedDate, today) {
     if (!item) return;
     $(`${config.kind}-name`).textContent = item.name;
     $(`${config.kind}-icon`).setAttribute('d', ITEM_ICONS[item.icon].d);
-    $(`${config.kind}-toggle`).style.setProperty('--item', ITEM_COLORS[item.color].value);
+    $(`${config.kind}-card`).style.setProperty('--item', ITEM_COLORS[item.color].value);
   }
 
   if (!config.slot) {

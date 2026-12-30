@@ -17,7 +17,6 @@
   --green: #2f6f45;
   --yellow: #8a530b;
   --red: #b23a28;
-  --tag: #e6eaf4;       /* 見出しの付せん */
   --animal: #37434d; /* 育つ絵の色 */
   --sat: #1668b0; /* 土曜と日曜の文字 */
   --sun: #b23a28;
@@ -48,7 +47,6 @@
   --green: #9fd3a5;
   --yellow: #eccb72;
   --red: #f09a86;
-  --tag: #38405c;
   --animal: #e9e7dc;
   --sat: #8cc8ff;
   --sun: #f09a86;
@@ -116,17 +114,34 @@ h3 {
 .arrow { flex: none; width: 48px; }
 .arrow svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* 「日」画面の欄の見出し。少し傾けた付せんにして、区切りを分かりやすくする */
+/* 「日」画面の欄の見出し。付せんの形にして、区切りを分かりやすくする */
 #day-view h3 {
   width: fit-content;
   max-width: 100%;
   padding: 6px 14px;
-  background: var(--tag);
+  /* 項目の色を紙の色に薄く混ぜる。左の線は濃いまま */
+  background: color-mix(in srgb, var(--accent) 18%, var(--bg));
+  border-left: 6px solid var(--accent);
   border-radius: 4px;
   color: var(--ink);
   font-weight: bold;
-  transform: rotate(-1.5deg);
 }
+
+/* 見出しの色。カレンダーの印と同じ色にそろえる */
+.card.todo { --accent: var(--mark-todo); }
+#reading-card { --accent: var(--mark-reading); }
+#workout-card { --accent: var(--mark-workout); }
+#custom1-card, #custom2-card { --accent: var(--item); }
+.card.learning, .card.past { --accent: var(--mark-learning); }
+
+/* 暗い画面では、濃い色が紺の紙に沈むので明るくする */
+:root[data-theme="dark"] .card.todo { --accent: var(--green); }
+:root[data-theme="dark"] #reading-card { --accent: var(--reading); }
+:root[data-theme="dark"] #workout-card { --accent: var(--workout); }
+:root[data-theme="dark"] #custom1-card,
+:root[data-theme="dark"] #custom2-card { --accent: color-mix(in srgb, var(--item) 60%, white); }
+:root[data-theme="dark"] .card.learning,
+:root[data-theme="dark"] .card.past { --accent: var(--yellow); }
 
 /* ノートの区切りのような点線 */
 .card {
