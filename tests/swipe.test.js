@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { swipeDirection } from '../js/swipe.js';
 
 test('左へ大きくなぞると「次」、右なら「前」', () => {
-  assert.equal(swipeDirection(-80, 5), 'next');
-  assert.equal(swipeDirection(80, -5), 'prev');
-  assert.equal(swipeDirection(-60, 0), 'next');
+  assert.equal(swipeDirection(-100, 5), 'next');
+  assert.equal(swipeDirection(100, -5), 'prev');
+  assert.equal(swipeDirection(-100, 0), 'next');
 });
 
 test('短いなぞりや、縦のスクロールでは移らない', () => {

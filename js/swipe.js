@@ -3,7 +3,7 @@
 // こうすると、未来に移れないなどの決まりを、ここに書き直さなくてよいため。
 
 // これより短いなぞりは、画面を押しただけのことがあるので移らない
-const MIN_DISTANCE = 60;
+const MIN_DISTANCE = 100;
 
 const BUTTONS = {
   'day-view': { prev: 'prev-day', next: 'next-day' },
