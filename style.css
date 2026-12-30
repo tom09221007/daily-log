@@ -242,6 +242,10 @@ input::placeholder { color: var(--sub); }
 .choices .button[aria-pressed="true"] { border: 2px solid var(--caret); font-weight: bold; }
 .choices .button[aria-pressed="true"]::before { content: "✓ "; }
 
+/* 日・週・月は、ノートの見出しタブの形。選んでいるものは塗る（✓ も付く） */
+#tabs .button { border: 0; border-bottom: 1.5px solid var(--line); border-radius: 0; }
+#tabs .button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-radius: 8px 8px 0 0; }
+
 .add-form {
   display: flex;
   flex-wrap: wrap;
