@@ -301,7 +301,7 @@ input::placeholder { color: var(--sub); }
   height: 22px;
   margin: auto;
   border: 1.5px solid var(--ink);
-  border-radius: 7px 4px 8px 4px;
+  border-radius: 0; /* TODOのチェックは真四角 */
 }
 
 .row.done .check::before {
@@ -364,6 +364,9 @@ input::placeholder { color: var(--sub); }
 .sources .button { flex: 0 1 auto; }
 .sources .button[aria-pressed="true"]::before { content: none; }
 .sources .button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+
+#todo-form .button { border-color: transparent; }
+.learning .button { border-radius: 10px; } /* 四隅が同じ角丸 */
 
 .past p { margin: 0; }
 
