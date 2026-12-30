@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   daysSince, sinceLabel, sinceWord, sinceLevel, todosForDay,
   collectLearnings, learningFrom, pastPage, pickTab, groupByMonth, recentDays, shouldRemindBackup, firstRecordDate, dayLines, marksByDate, countByKind, hiddenRecordKinds, countInMonth, growthStage, growthMessage,
-  levelByLimits, freeSlot, checkItemInput,
+  levelByLimits, freeSlot, checkItemInput, pickStamp, milestoneFor,
 } from '../js/rules.js';
 import { addDays } from '../js/date.js';
 
@@ -297,4 +297,20 @@ test('過去の学びは新しい順に3件ずつめくり、範囲の外のペ�
   assert.equal(pastPage(list, 9).page, 1);
   assert.equal(pastPage(list, -1).page, 0);
   assert.equal(pastPage([], 0).pages, 1);
+});
+
+test('時々変わるはんこは、同じ記録ならいつも同じで、10回に1回くらい出る', () => {
+  const ids = Array.from({ length: 5000 }, (_, i) => `record-${i}-abc`);
+  const stamps = ids.map((id) => pickStamp(id));
+  const bonus = stamps.filter(Boolean);
+  assert.deepEqual(pickStamp(ids[7]), stamps[7]);
+  assert.ok(bonus.length > 350 && bonus.length < 650, `出た数：${bonus.length}`);
+  assert.equal(new Set(bonus.map((stamp) => stamp.name)).size, 6);
+});
+
+test('節目の演出は、10回ごとに100回まで', () => {
+  assert.deepEqual([9, 10, 11, 20, 100, 110, 0].map((count) => milestoneFor(count)?.count ?? null),
+    [null, 10, null, 20, 100, null, null]);
+  assert.equal(milestoneFor(40).gold, false);
+  assert.equal(milestoneFor(50).gold, true);
 });

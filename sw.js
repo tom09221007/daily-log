@@ -16,6 +16,7 @@ const FILES = [
   './icons/icon-512.png',
   './js/app.js',
   './js/backup.js',
+  './js/celebrate.js',
   './js/config.js',
   './js/date.js',
   './js/db.js',

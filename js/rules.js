@@ -5,6 +5,7 @@ import { addDays, diffDays } from './date.js';
 import {
   SINCE_LIMITS, BACKUP_REMIND_DAYS, PAST_LEARNING_COUNT, RECENT_DAYS,
   MAX_CUSTOM_ITEMS, MAX_NAME_LENGTH, MAX_LINKS_PER_ITEM, GROWTH_STEPS, GROWTH_WORDS, DEFAULT_PETS, SINCE_WORDS,
+  BONUS_STAMP_EVERY, BONUS_STAMPS, MILESTONE,
 } from './config.js';
 
 // 最後に記録した日から今日まで何日か。記録がなければ null
@@ -36,6 +37,21 @@ export function sinceLabel(days) {
 // 状態の言葉。記録がないとき（level が 'none'）は空
 export function sinceWord(level) {
   return SINCE_WORDS[level] ?? '';
+}
+
+// いつもと違うはんこ。出ないときは null。
+// 乱数ではなく記録の id から決めるので、開き直しても同じはんこになる
+export function pickStamp(id) {
+  let number = 0;
+  for (const letter of id) number = (number * 31 + letter.charCodeAt(0)) >>> 0;
+  if (number % BONUS_STAMP_EVERY !== 0) return null;
+  return BONUS_STAMPS[Math.floor(number / BONUS_STAMP_EVERY) % BONUS_STAMPS.length];
+}
+
+// 通算の回数が節目なら、演出の内容を返す。節目でなければ null
+export function milestoneFor(count) {
+  if (count === 0 || count % MILESTONE.step !== 0 || count > MILESTONE.max) return null;
+  return { count, gold: MILESTONE.gold.includes(count) };
 }
 
 // 開くタブを決める。選んでいた項目が隠れたり消えたりしたら、先頭にする

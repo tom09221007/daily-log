@@ -18,6 +18,25 @@ export const RECENT_DAYS = 7;
 // 「過去の学び」の1ページに出す件数
 export const PAST_LEARNING_COUNT = 3;
 
+// ---------- はんこの楽しみ ----------
+// 何回に1回くらい、いつもと違うはんこが出るか
+export const BONUS_STAMP_EVERY = 10;
+// 出るはんこ。同じものを2回書くと、そのぶん出やすくなる（金の花丸はまれ）
+export const BONUS_STAMPS = [
+  { name: '花丸', style: 'flower' }, { name: '花丸', style: 'flower' },
+  { name: 'よくできました', style: 'round' }, { name: 'よくできました', style: 'round' },
+  { name: '大吉', style: 'round' }, { name: '大吉', style: 'round' },
+  { name: 'えらい！', style: 'square' }, { name: 'えらい！', style: 'square' },
+  { name: 'その調子', style: 'square' }, { name: 'その調子', style: 'square' },
+  { name: '金の花丸', style: 'flower gold' },
+];
+// 節目の演出を出す回数（通算）。step の倍数で、max まで。gold は金色にする回
+export const MILESTONE = { step: 10, max: 100, gold: [50, 100] };
+// 紙吹雪の枚数
+export const CONFETTI_PER_PRESS = 40;
+export const CONFETTI_MILESTONE = 110;
+export const CONFETTI_GOLD = 200;
+
 // バックアップファイルの形の版番号。保存する項目を変えたら数字を上げる
 export const SCHEMA_VERSION = 3;
 

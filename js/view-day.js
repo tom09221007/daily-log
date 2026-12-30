@@ -7,11 +7,13 @@ import { addDays, formatDate, weekdayOf } from './date.js';
 import {
   daysSince, sinceLabel, sinceWord, pickTab, recentDays, sinceLevel, levelByLimits, todosForDay, learningFrom,
   collectLearnings, pastPage, shouldRemindBackup, firstRecordDate, hiddenRecordKinds, petOf, linksFor,
+  pickStamp, milestoneFor,
 } from './rules.js';
 import { renderPet } from './view-pet.js';
 import { ITEM_COLORS, ITEM_ICONS, MAX_CUSTOM_ITEMS } from './config.js';
 import { setIcon } from './icons.js';
 import { showUndo } from './undo.js';
+import { rainConfetti, showMilestone } from './celebrate.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -127,7 +129,17 @@ function toggleRecord(config) {
       // 押した瞬間だけ動かす。画面を描き直すたびに動かないように、ここで印を付ける
       const toggle = $(`${config.kind}-toggle`);
       toggle.classList.add('press');
-      toggle.addEventListener('animationend', () => toggle.classList.remove('press'), { once: true });
+      // 輪の動き（::after）が先に終わっても外れないように、時間で外す
+      setTimeout(() => toggle.classList.remove('press'), 1000);
+
+      // 保存したあとの通算の回数が節目なら、大きなはんこを出す
+      const milestone = milestoneFor(config.recordsOf(await loadAll()).length);
+      if (milestone) {
+        const name = config.slot ? itemAt(data, config.slot).name : config.seal;
+        showMilestone(name, milestone);
+      } else {
+        rainConfetti();
+      }
       return;
     }
 
@@ -266,6 +278,16 @@ function renderLinks(config, data) {
   $(`${config.kind}-links`).replaceChildren(...buttons);
 }
 
+// いつもと違うはんこ。何の記録か分かるように、下に「読書済」などを残す
+function drawBonusStamp(toggle, stamp, caption) {
+  toggle.classList.add('bonus', ...stamp.style.split(' '));
+  // 花丸は絵が名前の代わりになる（描き方は style.css）
+  const main = stamp.style.startsWith('flower')
+    ? element('span', 'hanamaru')
+    : element('span', 'word', stamp.name.replace('よくできました', 'よく\nできました').replace('その調子', 'その\n調子'));
+  toggle.replaceChildren(main, element('small', '', caption));
+}
+
 function renderRecord(config, data, selectedDate, today) {
   // 追加した項目の枠は、その場所に項目があるときだけ出す
   if (config.slot) {
@@ -299,9 +321,14 @@ function renderRecord(config, data, selectedDate, today) {
   const toggle = $(`${config.kind}-toggle`);
   const doneText = config.slot ? '記録した' : config.buttonText();
   // 押したあとは角印。縦書きで、項目の言葉があれば2行にする
-  toggle.textContent = record ? [config.seal, '済'].filter(Boolean).join('\n') : config.buttonText();
+  const doneSeal = [config.seal, '済'].filter(Boolean).join('\n');
+  const stamp = record ? pickStamp(record.id) : null;
+  toggle.textContent = record ? doneSeal : config.buttonText();
   toggle.classList.toggle('single', !config.seal);
-  toggle.setAttribute('aria-label', record ? `${doneText}（押すと取り消し）` : config.buttonText());
+  toggle.classList.remove('bonus', 'flower', 'round', 'square', 'gold');
+  if (stamp) drawBonusStamp(toggle, stamp, `${config.seal}済`);
+  const label = stamp ? `${doneText}・${stamp.name}` : doneText;
+  toggle.setAttribute('aria-label', record ? `${label}（押すと取り消し）` : config.buttonText());
   toggle.classList.toggle('recorded', Boolean(record));
   toggle.setAttribute('aria-pressed', String(Boolean(record)));
 
