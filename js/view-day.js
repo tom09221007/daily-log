@@ -203,7 +203,7 @@ export function initDayView(tools) {
   }
 
   setUpAddForm('todo-form', 'todo-input', 'todos', (text, date) => (
-    { text, createdDate: date, completedDate: null }
+    { text, createdDate: date, completedDate: null, createdAt: Date.now() }
   ));
   setUpAddForm('learning-form', 'learning-input', 'learnings', (text, date) => ({ text, date, source: newSource, createdAt: Date.now() }));
 
@@ -271,9 +271,6 @@ function editForm(label, saveText) {
 function renderTodos(data, selectedDate, today) {
   const isToday = selectedDate === today;
   const todos = todosForDay(data.todos, selectedDate, today);
-  // 未完了を上に、完了を下に並べる
-  todos.sort((a, b) => Number(a.completedDate !== null) - Number(b.completedDate !== null)
-    || a.createdDate.localeCompare(b.createdDate));
 
   $('todo-heading').textContent = isToday ? '今日やること' : 'この日に完了したこと';
   $('todo-form').hidden = !isToday;

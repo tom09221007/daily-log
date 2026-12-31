@@ -32,7 +32,7 @@ const isIcon = (value) => isText(value) && Object.hasOwn(ITEM_ICONS, value);
 
 // 種類ごとの「項目名」と「正しい形かを調べる関数」
 const SHAPES = {
-  todos: { id: isText, text: isText, createdDate: isDateString, completedDate: isOptionalDate },
+  todos: { id: isText, text: isText, createdDate: isDateString, completedDate: isOptionalDate, createdAt: isOptionalTime },
   readings: { id: isText, date: isDateString, title: isText, comment: isText, commentAt: isOptionalTime },
   workouts: { id: isText, date: isDateString, bodyPart: isText, minutes: isMinutes },
   learnings: { id: isText, date: isDateString, text: isText, createdAt: isOptionalTime },

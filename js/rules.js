@@ -152,11 +152,14 @@ export function canAddLink(data, target) {
 }
 
 export function todosForDay(todos, selectedDate, today) {
-  if (selectedDate === today) {
-    // 今日完了した分も出すのは、押し間違えたときに取り消せるようにするため
-    return todos.filter((todo) => todo.completedDate === null || todo.completedDate === today);
-  }
-  return todos.filter((todo) => todo.completedDate === selectedDate);
+  // 今日の画面で今日完了した分も出すのは、押し間違えたときに取り消せるようにするため
+  const shown = selectedDate === today
+    ? todos.filter((todo) => todo.completedDate === null || todo.completedDate === today)
+    : todos.filter((todo) => todo.completedDate === selectedDate);
+  // 未完了を上、完了を下にして、それぞれは書いた順。前に保存したものには時刻がないので 0 にする
+  return shown.sort((a, b) => Number(a.completedDate !== null) - Number(b.completedDate !== null)
+    || a.createdDate.localeCompare(b.createdDate)
+    || (a.createdAt ?? 0) - (b.createdAt ?? 0));
 }
 
 // 学びと、読書の「ひとこと」を1つの一覧にする。

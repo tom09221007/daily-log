@@ -57,6 +57,15 @@ test('過去の日は、その日に完了したTODOだけを出す', () => {
   assert.deepEqual(todosForDay(todos, '2027-01-04', today).map((t) => t.id), ['b']);
 });
 
+test('TODOは未完了が上。同じ日の中は追加した順', () => {
+  const list = [
+    { id: 'done', createdDate: today, completedDate: today, createdAt: 1 },
+    { id: 'second', createdDate: today, completedDate: null, createdAt: 3 },
+    { id: 'first', createdDate: today, completedDate: null, createdAt: 2 },
+  ];
+  assert.deepEqual(todosForDay(list, today, today).map((t) => t.id), ['first', 'second', 'done']);
+});
+
 test('読書のひとことも学びとして集める（空のひとことは除く）', () => {
   const learnings = [{ id: 'l1', date: today, text: '学び' }];
   const readings = [

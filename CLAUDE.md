@@ -132,6 +132,7 @@
 
 - 終わっていないTODOは、完了か削除をするまで「今日やること」に出し続ける。
 - 完了は取り消せる。
+- 未完了を上、完了を下に並べ、それぞれは追加した順にする。
 - 内容は、後からえんぴつのアイコンで直せる。追加した日と完了した日はそのまま残る。
 - TODOと学びを削除したら、画面の下に「元に戻す」を6秒出す。目立つ色の帯にして、下からはね上がる動きを付ける（「動きを減らす」では付けない）。戻せるのは最後に消した1件。
 - 過去の日を開いたときは、その日に完了したTODOを出す。
@@ -174,7 +175,7 @@
 
 | 種類 | 項目 |
 |---|---|
-| todos | id、text（内容）、createdDate（追加した日）、completedDate（完了した日。未完了はnull） |
+| todos | id、text（内容）、createdDate（追加した日）、completedDate（完了した日。未完了はnull）、createdAt（任意。追加した時刻。並べるためだけに使う） |
 | readings | id、date、title（任意）、comment（任意）、commentAt（任意。ひとことを書き始めた時刻） |
 | workouts | id、date、bodyPart（任意。画面では「内容」）、minutes（任意） |
 | learnings | id、date、text、source（任意。'reading'、'workout'、追加した項目のid）、createdAt（任意。書いた時刻。直しても変えない） |
